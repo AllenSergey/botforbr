@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Слив обновления - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📢 Слив обновления</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link active">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <form method="post" action="/update-leak" class="form">
+                <div class="form-group">
+                    <label for="text">Текст слива обновления:</label>
+                    <textarea id="text" name="text" rows="15" placeholder="Введите текст слива обновления...">{{ leak_text }}</textarea>
+                    <small>Этот текст будет отображаться пользователям бота при нажатии на кнопку "Слив обновления"</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 Сохранить текст</button>
+                </div>
+            </form>
+
+            <div class="section" style="margin-top: 30px;">
+                <h2>Изображения</h2>
+                
+                <form method="post" action="/update-leak/add-image" class="form" enctype="multipart/form-data" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="image">Загрузить изображение:</label>
+                        <input type="file" id="image" name="image" accept="image/*">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="image_url">Или укажите URL изображения:</label>
+                        <input type="url" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+                        <small>Если указан URL, он будет использован вместо загруженного файла</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="display_order">Порядок отображения:</label>
+                        <input type="number" id="display_order" name="display_order" value="0" min="0">
+                        <small>Меньшее число = выше в списке</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">➕ Добавить изображение</button>
+                </form>
+
+                {% if images %}
+                <div class="business-grid">
+                    {% for img in images %}
+                    <div class="business-card">
+                        <div class="business-header">
+                            <h3>Изображение #{{ loop.index }}</h3>
+                            <div class="business-actions">
+                                <form method="post" action="/update-leak/delete-image/{{ img.id }}" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить это изображение?');">
+                                    <button type="submit" class="btn btn-small btn-delete">🗑️</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="business-image">
+                            {% if img.is_image_url %}
+                            <img src="{{ img.image_path }}" alt="Изображение" style="max-width: 100%; height: auto;" />
+                            {% else %}
+                            <img src="/uploads/{{ img.image_path }}" alt="Изображение" style="max-width: 100%; height: auto;" />
+                            {% endif %}
+                        </div>
+                        <p><small>Порядок: {{ img.display_order }}</small></p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #666; font-style: italic;">Изображения не добавлены</p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

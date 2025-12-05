@@ -1,0 +1,45 @@
+==========================================
+ИНСТРУКЦИЯ ПО ЗАПУСКУ БОТА И ВЕБ-СЕРВЕРА
+==========================================
+
+Выполните в терминале следующие команды:
+
+1. Перейдите в директорию проекта:
+   cd /home/user1/sites/brhelper
+
+2. Сделайте скрипт исполняемым:
+   chmod +x START_BOT.sh
+
+3. Запустите скрипт:
+   bash START_BOT.sh
+
+ИЛИ выполните команды вручную:
+
+cd /home/user1/sites/brhelper
+
+# Остановить процессы
+pkill -9 -f "python.*main.py"
+pkill -9 -f "python.*run_web.py"
+sleep 1
+
+# Очистить кэш Python
+find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null
+find . -name "*.pyc" -delete 2>/dev/null
+
+# Запустить бота
+nohup python3 main.py >> bot.log 2>&1 &
+
+# Запустить веб-сервер
+nohup python3 run_web.py >> web.log 2>&1 &
+
+# Проверить статус
+sleep 3
+pgrep -f "python.*main.py"
+pgrep -f "python.*run_web.py"
+
+# Посмотреть логи если что-то не работает
+tail -20 bot.log
+tail -20 web.log
+
+==========================================
+

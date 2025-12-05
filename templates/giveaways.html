@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRHelper - Розыгрыши</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .giveaway-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.15s ease;
+        }
+        .giveaway-card:hover {
+            box-shadow: 0 2px 8px var(--shadow-md);
+            border-color: var(--border-dark);
+        }
+        .giveaway-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .giveaway-info {
+            flex: 1;
+        }
+        .giveaway-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+        .giveaway-meta {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-active {
+            background: var(--success);
+            color: white;
+        }
+        .status-inactive {
+            background: var(--text-light);
+            color: white;
+        }
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("🎁 Розыгрыши", "giveaways", '<a href="/giveaways/add" class="btn btn-small btn-primary">+ Создать розыгрыш</a>') }}
+        
+        <div class="section">
+            {% if giveaways %}
+                {% for giveaway in giveaways %}
+                <div class="giveaway-card">
+                    <div class="giveaway-header">
+                        <div class="giveaway-info">
+                            <div class="giveaway-title">{{ giveaway.title }}</div>
+                            <div class="giveaway-meta">
+                                <span class="status-badge {% if giveaway.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                    {% if giveaway.is_active %}Активен{% else %}Неактивен{% endif %}
+                                </span>
+                                <span style="margin-left: 10px;">👥 Участников: <strong>{{ giveaway.participants_count or 0 }}</strong></span>
+                                <span style="margin-left: 10px;">🏆 Победителей: <strong>{{ giveaway.winners_count }}</strong></span>
+                                {% if giveaway.has_winners %}
+                                <span style="margin-left: 10px; color: #28a745;">✅ Итоги подведены</span>
+                                {% endif %}
+                            </div>
+                            {% if giveaway.required_channel_id %}
+                            <div class="giveaway-meta">
+                                📢 Требуется подписка на канал: 
+                                {% for channel in channels %}
+                                    {% if channel.channel_id == giveaway.required_channel_id %}
+                                        {{ channel.channel_title or channel.channel_username or channel.channel_id }}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="giveaway-meta" style="margin-top: 10px; white-space: pre-wrap;">{{ giveaway.text }}</div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <a href="/giveaways/edit/{{ giveaway.id }}" class="btn btn-small btn-primary">✏️ Редактировать</a>
+                        <form method="post" action="/giveaways/{{ giveaway.id }}/delete" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить этот розыгрыш?');">
+                            <button type="submit" class="btn btn-small btn-danger">🗑️ Удалить</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>Розыгрышей пока нет. <a href="/giveaways/add">Создайте первый розыгрыш</a></p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRHelper - {% if giveaway %}Редактировать{% else %}Создать{% endif %} розыгрыш</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("🎁 " + ("Редактировать" if giveaway else "Создать") + " розыгрыш", "giveaways") }}
+        
+        <div class="section">
+            <form method="post" action="{% if giveaway %}/giveaways/{{ giveaway.id }}/update{% else %}/giveaways/create{% endif %}">
+                <div class="form-group">
+                    <label for="title">Название розыгрыша:</label>
+                    <input type="text" id="title" name="title" value="{{ giveaway.title if giveaway else '' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="text">Текст розыгрыша:</label>
+                    <textarea id="text" name="text" rows="10" required>{{ giveaway.text if giveaway else '' }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="required_channel_id">Канал для обязательной подписки (необязательно):</label>
+                    <input type="text" id="required_channel_id" name="required_channel_id" 
+                           value="{{ giveaway.required_channel_id if giveaway and giveaway.required_channel_id else '' }}" 
+                           placeholder="@username или -1001234567890 или ID канала">
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        Укажите ID канала (например: @channel_username или -1001234567890). 
+                        Можно указать любой канал, не только из списка обязательных.
+                    </small>
+                    {% if channels %}
+                    <details style="margin-top: 10px;">
+                        <summary style="cursor: pointer; color: #007bff;">Или выберите из обязательных каналов бота</summary>
+                        <select id="channel_select" style="margin-top: 10px; width: 100%;" onchange="document.getElementById('required_channel_id').value = this.value;">
+                            <option value="">-- Выберите канал --</option>
+                            {% for channel in channels %}
+                            <option value="{{ channel.channel_id }}" {% if giveaway and giveaway.required_channel_id == channel.channel_id %}selected{% endif %}>
+                                {{ channel.channel_title or channel.channel_username or channel.channel_id }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </details>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="winners_count">Количество победителей:</label>
+                    <input type="number" id="winners_count" name="winners_count" value="{{ giveaway.winners_count if giveaway else 1 }}" min="1" required>
+                </div>
+                
+                {% if giveaway %}
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_active" {% if giveaway.is_active %}checked{% endif %}>
+                        Активен
+                    </label>
+                </div>
+                {% endif %}
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">{% if giveaway %}Сохранить{% else %}Создать{% endif %}</button>
+                    <a href="/giveaways" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+            
+            {% if giveaway and participants %}
+            <div style="margin-top: 30px;">
+                <h3>Участники ({{ participants|length }})</h3>
+                {% if giveaway.is_active and not has_winners and participants|length > 0 %}
+                <form method="post" action="/giveaways/{{ giveaway.id }}/select-winners" style="margin-bottom: 20px;" 
+                      onsubmit="return confirm('Вы уверены, что хотите подвести итоги розыгрыша? Победители будут выбраны случайным образом из {{ participants|length }} участников.');">
+                    <button type="submit" class="btn btn-success">🎉 Подвести итоги розыгрыша</button>
+                </form>
+                {% elif has_winners %}
+                <div style="background: #d4edda; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <strong>✅ Итоги розыгрыша подведены</strong>
+                </div>
+                {% endif %}
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Username</th>
+                                <th>Дата участия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for participant in participants %}
+                            <tr>
+                                <td>{{ participant.user_id }}</td>
+                                <td>{{ participant.first_name or '' }} {{ participant.last_name or '' }}</td>
+                                <td>@{{ participant.username or 'нет' }}</td>
+                                <td>{{ participant.joined_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if giveaway and winners %}
+            <div style="margin-top: 30px;">
+                <h3>🏆 Победители ({{ winners|length }})</h3>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Username</th>
+                                <th>Дата выбора</th>
+                                <th>Уведомление</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for winner in winners %}
+                            <tr style="background: #d4edda;">
+                                <td>{{ winner.user_id }}</td>
+                                <td>{{ winner.first_name or '' }} {{ winner.last_name or '' }}</td>
+                                <td>@{{ winner.username or 'нет' }}</td>
+                                <td>{{ winner.selected_at }}</td>
+                                <td>
+                                    {% if winner.notification_sent %}
+                                    <span style="color: #28a745;">✅ Отправлено</span>
+                                    {% if winner.notification_sent_at %}
+                                    <br><small style="color: #666;">{{ winner.notification_sent_at }}</small>
+                                    {% endif %}
+                                    {% else %}
+                                    <span style="color: #dc3545;">❌ Не отправлено</span>
+                                    <br>
+                                    <form method="post" action="/giveaways/{{ giveaway.id }}/resend-notification/{{ winner.user_id }}" style="display: inline; margin-top: 5px;">
+                                        <button type="submit" class="btn btn-small btn-primary" style="font-size: 11px; padding: 2px 8px;">Отправить</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+

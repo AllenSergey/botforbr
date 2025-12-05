@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ table_name }} - База данных</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header(f"🗄️ Таблица: {table_name}", "database") }}
+
+        <main>
+            <div class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>{{ table_name }}</h2>
+                    <a href="/database/{{ table_name }}/add" class="btn btn-primary">+ Добавить запись</a>
+                </div>
+
+                <!-- Поиск -->
+                <form method="get" action="/database/{{ table_name }}" style="margin-bottom: 20px;">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <select name="search_column" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="">Выберите колонку</option>
+                            {% for col in table_info %}
+                            <option value="{{ col.name }}" {% if search_column == col.name %}selected{% endif %}>{{ col.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="search" value="{{ search }}" placeholder="Поиск..." style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; flex: 1;">
+                        <button type="submit" class="btn btn-small">🔍 Найти</button>
+                        {% if search %}
+                        <a href="/database/{{ table_name }}" class="btn btn-small">❌ Сбросить</a>
+                        {% endif %}
+                    </div>
+                </form>
+
+                <!-- Информация о таблице -->
+                <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                    Всего записей: <strong>{{ table_data.total_count }}</strong>
+                </div>
+
+                <!-- Таблица данных -->
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                {% for col in table_info %}
+                                <th>{{ col.name }}</th>
+                                {% endfor %}
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if table_data.data %}
+                            {% for row in table_data.data %}
+                            <tr>
+                                {% for col in table_info %}
+                                <td>
+                                    {% set value = row[col.name] %}
+                                    {% if value is none %}
+                                        <span style="color: #999;">NULL</span>
+                                    {% elif value is sameas true %}
+                                        <span style="color: green;">✓</span>
+                                    {% elif value is sameas false %}
+                                        <span style="color: red;">✗</span>
+                                    {% elif col.type == 'BLOB' %}
+                                        <span style="color: #999;">BLOB</span>
+                                    {% else %}
+                                        {{ value }}
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                                <td>
+                                    {% set pk_col = none %}
+                                    {% for col in table_info %}
+                                        {% if col.pk == 1 %}
+                                            {% set pk_col = col %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if pk_col %}
+                                    {% set pk_value = row[pk_col.name] %}
+                                    <a href="/database/{{ table_name }}/{{ pk_value }}/edit" class="btn btn-small btn-edit">✏️</a>
+                                    <form method="post" action="/database/{{ table_name }}/{{ pk_value }}/delete" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить эту запись?');">
+                                        <button type="submit" class="btn btn-small btn-delete">🗑️</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="{{ table_info|length + 1 }}" style="text-align: center; padding: 20px; color: #999;">
+                                    Нет данных
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация -->
+                {% if total_pages > 1 %}
+                <div style="margin-top: 20px; display: flex; justify-content: center; gap: 10px; align-items: center;">
+                    {% if current_page > 1 %}
+                    <a href="/database/{{ table_name }}?page={{ current_page - 1 }}{% if search %}&search={{ search }}&search_column={{ search_column }}{% endif %}" class="btn btn-small">◀ Назад</a>
+                    {% endif %}
+                    
+                    <span>Страница {{ current_page }} из {{ total_pages }}</span>
+                    
+                    {% if current_page < total_pages %}
+                    <a href="/database/{{ table_name }}?page={{ current_page + 1 }}{% if search %}&search={{ search }}&search_column={{ search_column }}{% endif %}" class="btn btn-small">Вперед ▶</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+    <style>
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .data-table th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #ddd;
+        }
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .data-table tr:hover {
+            background: #f9f9f9;
+        }
+        .data-table td {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</body>
+</html>
+

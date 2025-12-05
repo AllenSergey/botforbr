@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика кейса - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Статистика кейса: {{ case.name }}</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link active">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section">
+                <h2>Управление</h2>
+                <form method="post" action="/cases/{{ case.id }}/reset-today" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите сбросить все попытки открытия этого кейса за сегодня? Все пользователи смогут открыть кейс заново.');">
+                    <button type="submit" class="btn btn-warning">🔄 Сбросить попытки за сегодня</button>
+                </form>
+            </div>
+
+            <div class="section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Открытий сегодня</h3>
+                        <p class="stat-value">{{ stats_today.today_opens }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Статистика за неделю</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Открытий за неделю</h3>
+                        <p class="stat-value">{{ stats_week.period_opens }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Статистика по призам (за неделю)</h2>
+                {% if stats_week.prize_stats %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Приз</th>
+                                <th>Донат</th>
+                                <th>Выпало раз</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prize_stat in stats_week.prize_stats %}
+                            <tr>
+                                <td><strong>{{ prize_stat.prize_name }}</strong></td>
+                                <td>{{ prize_stat.donate_amount }}</td>
+                                <td>{{ prize_stat.drop_count or 0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p>Нет данных о призах за неделю.</p>
+                {% endif %}
+            </div>
+
+            <div class="section">
+                <h2>История открытий</h2>
+                {% if opens_history %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Дата и время</th>
+                                <th>Пользователь</th>
+                                <th>Приз</th>
+                                <th>Донат</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for open in opens_history %}
+                            <tr>
+                                <td>{{ open.opened_at }}</td>
+                                <td>
+                                    {% if open.username %}
+                                        @{{ open.username }}
+                                    {% elif open.first_name %}
+                                        {{ open.first_name }} {% if open.last_name %}{{ open.last_name }}{% endif %}
+                                    {% else %}
+                                        ID: {{ open.user_id }}
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ open.prize_name }}</strong></td>
+                                <td>{{ open.donate_amount }} доната</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p>История открытий пуста.</p>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="/cases/edit/{{ case.id }}" class="btn btn-secondary">← Назад к редактированию</a>
+                <a href="/cases" class="btn btn-secondary">← Назад к списку кейсов</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

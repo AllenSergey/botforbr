@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRHelper - Управление бизнесами</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("🏢 BRHelper - Панель управления", "index", '<a href="/add-business" class="btn btn-primary">+ Добавить бизнес</a>') }}
+
+        <main>
+            <div class="section">
+                <h2>Уникальные бизнесы</h2>
+                <div class="business-grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
+                    {% for business in businesses %}
+                    {% if business.is_unique %}
+                    <div class="business-card">
+                        <div class="business-header">
+                            <h3>{{ business.name }}</h3>
+                            <div class="business-actions">
+                                <a href="/edit-business/{{ business.id }}" class="btn btn-small btn-edit">✏️</a>
+                                <form method="post" action="/delete-business/{{ business.id }}" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить этот бизнес?');">
+                                    <button type="submit" class="btn btn-small btn-delete">🗑️</button>
+                                </form>
+                            </div>
+                        </div>
+                        <p class="business-info">{{ business.info }}</p>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% for type in types %}
+            <div class="section">
+                <h2>{{ type.name }}</h2>
+                <div class="business-grid">
+                    {% for business in businesses %}
+                    {% if business.type_id == type.id %}
+                    <div class="business-card">
+                        <div class="business-header">
+                            <h3>{{ business.name }} #{{ business.number }}</h3>
+                            <div class="business-actions">
+                                <a href="/edit-business/{{ business.id }}" class="btn btn-small btn-edit">✏️</a>
+                                <form method="post" action="/delete-business/{{ business.id }}" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить этот бизнес?');">
+                                    <button type="submit" class="btn btn-small btn-delete">🗑️</button>
+                                </form>
+                            </div>
+                        </div>
+                        <p class="business-info">{{ business.info }}</p>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </main>
+    </div>
+</body>
+</html>
+

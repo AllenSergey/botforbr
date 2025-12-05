@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать материал для крафта - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✏️ Редактировать материал для крафта</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link active">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <form method="post" action="/edit-craft-material/{{ material.id }}" class="form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Название материала *:</label>
+                    <input type="text" id="name" name="name" value="{{ material.name }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание:</label>
+                    <textarea id="description" name="description" rows="3">{{ material.description or '' }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="location_info">Где найти:</label>
+                    <textarea id="location_info" name="location_info" rows="4">{{ material.location_info or '' }}</textarea>
+                    <small>Опишите где игрок может найти этот материал</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="image">Изображение материала:</label>
+                    {% if material.image_path %}
+                    <div class="current-image">
+                        <img src="/uploads/{{ material.image_path }}" alt="Текущее изображение" style="max-width: 300px; margin-bottom: 10px; border: 2px solid #e9ecef; border-radius: 6px;">
+                        <br>
+                        <label>
+                            <input type="checkbox" name="delete_image"> Удалить текущее изображение
+                        </label>
+                    </div>
+                    {% endif %}
+                    <input type="file" id="image" name="image" accept="image/*">
+                    <small>Загрузите новое изображение для замены текущего</small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 Сохранить</button>
+                    <a href="/craft-materials" class="btn btn-secondary">❌ Отмена</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>
+

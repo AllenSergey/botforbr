@@ -1,0 +1,15 @@
+{% macro render_nav(active_page=None) %}
+<nav>
+    <a href="/" class="nav-link {% if active_page == 'businesses' %}active{% endif %}">Бизнесы</a>
+    <a href="/types" class="nav-link {% if active_page == 'types' %}active{% endif %}">Типы бизнесов</a>
+    <a href="/business-locations" class="nav-link {% if active_page == 'business-locations' %}active{% endif %}">📍 Расположение бизнесов</a>
+    <a href="/update-leak" class="nav-link {% if active_page == 'update-leak' %}active{% endif %}">📢 Слив обновления</a>
+    <a href="/promocodes" class="nav-link {% if active_page == 'promocodes' %}active{% endif %}">Промокоды</a>
+    <a href="/craft-materials" class="nav-link {% if active_page == 'craft-materials' %}active{% endif %}">Крафты</a>
+    <a href="/skins" class="nav-link {% if active_page == 'skins' %}active{% endif %}">Скины</a>
+    <a href="/stats" class="nav-link {% if active_page == 'stats' %}active{% endif %}">📊 Статистика</a>
+    <a href="/server-stats" class="nav-link {% if active_page == 'server-stats' %}active{% endif %}">🖥️ Онлайн серверов</a>
+    <a href="/broadcasts" class="nav-link {% if active_page == 'broadcasts' %}active{% endif %}">📢 Рассылки</a>
+</nav>
+{% endmacro %}
+

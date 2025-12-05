@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить промокод BLACK RUSSIA - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("➕ Добавить промокод BLACK RUSSIA", "promocodes") }}
+
+        <main>
+            <div class="section">
+                <p><strong>💡 Промокоды BLACK RUSSIA</strong> - это промокоды, которые пользователи вводят на сайте BLACK RUSSIA. Бот показывает их список для информации.</p>
+            </div>
+
+            <form method="post" action="/promocodes/add" class="form">
+                <div class="form-group">
+                    <label for="code">Код промокода:</label>
+                    <input type="text" id="code" name="code" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Описание:</label>
+                    <textarea id="description" name="description" rows="3"></textarea>
+                    <small>Описание промокода (необязательно)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="reward">Награда:</label>
+                    <input type="text" id="reward" name="reward">
+                    <small>Описание награды, которую дает промокод (необязательно)</small>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_active" value="1" checked>
+                        Активен
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                    <a href="/promocodes" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>
+

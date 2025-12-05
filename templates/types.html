@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление типами - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Управление типами бизнесов</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link active">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section">
+                <h2>Добавить новый тип</h2>
+                <form method="post" action="/add-type" class="form-inline">
+                    <input type="text" name="name" placeholder="Название типа" required>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>Существующие типы</h2>
+                <div class="types-list">
+                    {% for type in types %}
+                    <div class="type-card">
+                        <span class="type-name">{{ type.name }}</span>
+                        <div class="type-actions">
+                            <a href="/edit-type/{{ type.id }}" class="btn btn-small btn-edit">✏️</a>
+                            <form method="post" action="/delete-type/{{ type.id }}" style="display: inline;" onsubmit="return confirm('Вы уверены? Все бизнесы этого типа будут удалены!');">
+                                <button type="submit" class="btn btn-small btn-delete">🗑️</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

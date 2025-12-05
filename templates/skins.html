@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Скины - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👕 BRHelper - Управление скинами</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link active">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+                <a href="/add-skin" class="btn btn-primary">+ Добавить скин</a>
+            </nav>
+        </header>
+
+        <main>
+            {% if skins %}
+            <div class="skins-grid">
+                {% for skin in skins %}
+                <div class="skin-card">
+                    <div class="skin-header">
+                        <h3>👕 {{ skin.name }}</h3>
+                        <div class="skin-actions">
+                            <a href="/edit-skin/{{ skin.internal_id }}" class="btn btn-sm btn-primary">✏️</a>
+                            <form method="post" action="/delete-skin/{{ skin.internal_id }}" style="display: inline;" 
+                                  onsubmit="return confirm('Вы уверены, что хотите удалить этот скин?');">
+                                <button type="submit" class="btn btn-sm btn-delete">🗑️</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="skin-info">
+                        <p><strong>ID:</strong> <code>{{ skin.internal_id }}</code></p>
+                        <p><strong>ID модели:</strong> <code>{{ skin.model_id }}</code></p>
+                        {% if skin.description %}
+                        <p><strong>Описание:</strong> {{ skin.description }}</p>
+                        {% endif %}
+                        <p><strong>Редкость:</strong> 
+                            {% if skin.rarity > 0 %}
+                                {% for i in range(skin.rarity) %}⭐{% endfor %} ({{ skin.rarity }})
+                            {% else %}
+                                Нет
+                            {% endif %}
+                        </p>
+                        {% if skin.trade_max_price > 0 %}
+                        <p><strong>💰 Макс. цена продажи:</strong> {{ skin.trade_max_price:, }} ₽</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>Скинов пока нет. Добавьте первый скин или импортируйте из файла!</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База данных - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("🗄️ Управление базой данных", "database") }}
+
+        <main>
+            <div class="section">
+                <h2>Таблицы базы данных</h2>
+                <div class="table-list">
+                    {% for table in tables %}
+                    <div class="table-item">
+                        <a href="/database/{{ table }}" class="table-link">
+                            <span class="table-icon">📋</span>
+                            <span class="table-name">{{ table }}</span>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </main>
+    </div>
+    <style>
+        .table-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .table-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .table-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .table-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+        }
+        .table-icon {
+            font-size: 24px;
+        }
+        .table-name {
+            font-weight: 500;
+        }
+    </style>
+</body>
+</html>
+

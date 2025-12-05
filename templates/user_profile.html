@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👤 Профиль пользователя</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link active">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section">
+                <h2>Основная информация</h2>
+                <div class="user-info">
+                    <p><strong>ID:</strong> {{ user.user_id }}</p>
+                    <p><strong>Username:</strong> @{{ user.username or '-' }}</p>
+                    <p><strong>Имя:</strong> {{ user.first_name or '' }} {{ user.last_name or '' }}</p>
+                    <p><strong>Баланс:</strong> <strong>{{ user.balance or 0 }}</strong> доната</p>
+                    <p><strong>Последняя активность:</strong> {{ user.last_activity or '-' }}</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Изменить баланс</h2>
+                <form method="post" action="/users/{{ user.user_id }}/balance" class="form">
+                    <div class="form-group">
+                        <label for="amount">Изменение баланса:</label>
+                        <input type="number" id="amount" name="amount" required step="1" placeholder="Положительное число для добавления, отрицательное для списания">
+                        <small>Например: +100 для добавления, -50 для списания</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Причина изменения:</label>
+                        <input type="text" id="description" name="description" placeholder="Описание операции (необязательно)">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Изменить баланс</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if user.case_stats %}
+            <div class="section">
+                <h2>Статистика по кейсам</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Кейс</th>
+                                <th>Открытий</th>
+                                <th>Всего выиграно</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in user.case_stats %}
+                            <tr>
+                                <td><strong>{{ stat.case_name or 'Неизвестный кейс' }}</strong></td>
+                                <td>{{ stat.opens_count }}</td>
+                                <td>{{ stat.total_donated or 0 }} доната</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if user.case_opens %}
+            <div class="section">
+                <h2>История открытий кейсов</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Дата и время</th>
+                                <th>Кейс</th>
+                                <th>Приз</th>
+                                <th>Донат</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for open in user.case_opens %}
+                            <tr>
+                                <td>{{ open.opened_at }}</td>
+                                <td><strong>{{ open.case_name or 'Неизвестный кейс' }}</strong></td>
+                                <td>{{ open.prize_name }}</td>
+                                <td>{{ open.donate_amount or 0 }} доната</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="section">
+                <h2>История открытий кейсов</h2>
+                <p>Пользователь еще не открывал кейсы.</p>
+            </div>
+            {% endif %}
+
+            {% if user.balance_history %}
+            <div class="section">
+                <h2>История баланса</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Дата и время</th>
+                                <th>Сумма</th>
+                                <th>Источник</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in user.balance_history %}
+                            <tr>
+                                <td>{{ entry.created_at }}</td>
+                                <td>
+                                    {% if entry.amount > 0 %}
+                                    <span style="color: green;">+{{ entry.amount }}</span>
+                                    {% else %}
+                                    <span style="color: red;">{{ entry.amount }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ entry.source }}</td>
+                                <td>{{ entry.description or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="section">
+                <h2>История баланса</h2>
+                <p>История операций пуста.</p>
+            </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <a href="/users" class="btn btn-secondary">← Назад к списку пользователей</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

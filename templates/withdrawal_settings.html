@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки вывода доната - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("⚙️ BRHelper - Настройки вывода доната", "withdrawals") }}
+
+        <main>
+            <div class="section">
+                <h2>Настройки минимальной суммы вывода</h2>
+                <form method="post" action="/withdrawals/settings">
+                    <div class="form-group">
+                        <label for="min_amount">Минимальная сумма вывода (донат):</label>
+                        <input type="number" id="min_amount" name="min_amount" value="{{ min_amount }}" min="0" required>
+                        <small>Минимальная сумма доната, которую пользователь должен иметь на балансе для создания заявки на вывод</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <a href="/withdrawals" class="btn btn-secondary">Назад к заявкам</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>Информация</h2>
+                <p>Система вывода доната работает следующим образом:</p>
+                <ul>
+                    <li>Пользователь может создать заявку на вывод только если его баланс больше или равен минимальной сумме</li>
+                    <li>У пользователя может быть только одна активная заявка на вывод одновременно</li>
+                    <li>После создания заявки пользователь должен указать свой игровой ник и сервер</li>
+                    <li>Администратор обрабатывает заявку и отправляет уведомление пользователю</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление каналами - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("📢 Управление обязательными каналами", "channels") }}
+
+        <main>
+            <div class="section">
+                <h2>Добавить новый канал</h2>
+                <form method="post" action="/channels/add" class="form">
+                    <div class="form-group">
+                        <label for="channel_id">ID канала (обязательно):</label>
+                        <input type="text" id="channel_id" name="channel_id" placeholder="@channel или -1001234567890" required>
+                        <small>ID канала в формате @username или числовой ID (например, -1001234567890)</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="channel_username">Username канала (опционально):</label>
+                        <input type="text" id="channel_username" name="channel_username" placeholder="@channel">
+                        <small>Username канала без @ (например, channel)</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="channel_title">Название канала (опционально):</label>
+                        <input type="text" id="channel_title" name="channel_title" placeholder="Название канала">
+                        <small>Отображаемое название канала</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="display_order">Порядок отображения:</label>
+                        <input type="number" id="display_order" name="display_order" value="0" min="0">
+                        <small>Чем меньше число, тем выше канал в списке</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Добавить канал</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>Список каналов</h2>
+                {% if channels %}
+                <div class="types-list">
+                    {% for channel in channels %}
+                    <div class="type-card" style="opacity: {% if not channel.is_active %}0.6{% else %}1{% endif %};">
+                        <div>
+                            <span class="type-name">
+                                {% if channel.channel_title %}
+                                    {{ channel.channel_title }}
+                                {% elif channel.channel_username %}
+                                    @{{ channel.channel_username }}
+                                {% else %}
+                                    {{ channel.channel_id }}
+                                {% endif %}
+                                {% if not channel.is_active %}
+                                    <span class="badge badge-secondary">Неактивен</span>
+                                {% endif %}
+                            </span>
+                            <div style="margin-top: 0.5rem; color: var(--text-light); font-size: 0.875rem;">
+                                ID: {{ channel.channel_id }}
+                                {% if channel.channel_username %}
+                                    | @{{ channel.channel_username }}
+                                {% endif %}
+                                | Порядок: {{ channel.display_order }}
+                            </div>
+                        </div>
+                        <div class="type-actions">
+                            <a href="/channels/edit/{{ channel.id }}" class="btn btn-small btn-edit">✏️</a>
+                            <form method="post" action="/channels/delete/{{ channel.id }}" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить этот канал?');">
+                                <button type="submit" class="btn btn-small btn-delete">🗑️</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p>Каналы не добавлены</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

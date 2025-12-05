@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки реферальной системы - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("⚙️ BRHelper - Настройки реферальной системы", "referrals") }}
+
+        <main>
+            <div class="section">
+                <h2>Настройки награды</h2>
+                <form method="post" action="/referrals/settings">
+                    <div class="form-group">
+                        <label for="reward_amount">Награда за приглашение (донат):</label>
+                        <input type="number" id="reward_amount" name="reward_amount" value="{{ reward_amount }}" min="0" required>
+                        <small>Количество доната, которое будет начисляться пользователю за каждого приглашенного реферала</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <a href="/referrals" class="btn btn-secondary">Назад к статистике</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>Информация</h2>
+                <p>Реферальная система работает следующим образом:</p>
+                <ul>
+                    <li>Пользователь получает уникальную реферальную ссылку</li>
+                    <li>Другой пользователь переходит по ссылке и подписывается на обязательные каналы</li>
+                    <li>После подписки рефереру начисляется указанная награда</li>
+                    <li>Каждый пользователь может быть приглашен только один раз</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

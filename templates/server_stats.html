@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика онлайна серверов - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("🖥️ Статистика онлайна серверов", "server-stats") }}
+
+        <main>
+            <div class="section">
+                <h2>Период отображения</h2>
+                <div style="margin-bottom: 20px;">
+                    <button onclick="loadStats('day')" class="btn btn-primary">День</button>
+                    <button onclick="loadStats('week')" class="btn btn-primary">Неделя</button>
+                    <button onclick="loadStats('month')" class="btn btn-primary">Месяц</button>
+                </div>
+                <div id="lastUpdateInfo" style="margin-top: 15px; color: #666; font-size: 14px;">
+                    <span id="lastUpdateText">Загрузка...</span>
+                </div>
+                <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px; border-left: 4px solid #ffc107;">
+                    <h3 style="margin-top: 0;">⚠️ Управление данными</h3>
+                    <p>Вы можете сбросить все данные статистики онлайна. Это действие нельзя отменить!</p>
+                    <form method="post" action="/server-stats/clear" onsubmit="return confirm('Вы уверены, что хотите удалить ВСЕ данные статистики онлайна? Это действие нельзя отменить!');">
+                        <button type="submit" class="btn btn-danger" style="background-color: #dc3545; color: white;">
+                            🗑️ Сбросить все данные
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Общий онлайн серверов</h2>
+                <canvas id="totalOnlineChart"></canvas>
+            </div>
+
+            <div class="section">
+                <h2>Статистика по серверам</h2>
+                <div id="serversStats"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let totalOnlineChart = null;
+        let currentPeriod = 'day';
+
+        async function loadStats(period) {
+            currentPeriod = period;
+            const hours = period === 'day' ? 24 : (period === 'week' ? 168 : 720);
+            
+            try {
+                const response = await fetch(`/api/server-stats?period=${period}&hours=${hours}`);
+                const data = await response.json();
+                
+                updateTotalOnlineChart(data.history);
+                updateServersStats(data.stats);
+                updateLastUpdateTime(data.last_update);
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+            }
+        }
+
+        function updateLastUpdateTime(lastUpdate) {
+            const lastUpdateElement = document.getElementById('lastUpdateText');
+            if (lastUpdate) {
+                // Парсим дату и конвертируем в московское время
+                const date = new Date(lastUpdate);
+                // Если дата без timezone, считаем что это уже московское время
+                const formattedDate = date.toLocaleString('ru-RU', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    timeZone: 'Europe/Moscow'
+                });
+                lastUpdateElement.textContent = `🕐 Последнее обновление (МСК): ${formattedDate}`;
+            } else {
+                lastUpdateElement.textContent = '🕐 Данные еще не обновлялись';
+            }
+        }
+
+        function updateTotalOnlineChart(history) {
+            const ctx = document.getElementById('totalOnlineChart').getContext('2d');
+            
+            const labels = history.map(item => {
+                const date = new Date(item.timestamp);
+                return date.toLocaleString('ru-RU', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    timeZone: 'Europe/Moscow'
+                });
+            });
+            
+            const data = history.map(item => item.total_online);
+
+            if (totalOnlineChart) {
+                totalOnlineChart.destroy();
+            }
+
+            totalOnlineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Общий онлайн',
+                        data: data,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        },
+                        title: {
+                            display: true,
+                            text: 'История общего онлайна серверов'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('ru-RU');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateServersStats(stats) {
+            const container = document.getElementById('serversStats');
+            
+            if (!stats || stats.length === 0) {
+                container.innerHTML = '<p>Нет данных за выбранный период</p>';
+                return;
+            }
+
+            let html = '<table class="stats-table"><thead><tr>';
+            html += '<th>Сервер</th>';
+            html += '<th>Средний онлайн</th>';
+            html += '<th>Максимальный</th>';
+            html += '<th>Минимальный</th>';
+            html += '<th>Точек данных</th>';
+            html += '</tr></thead><tbody>';
+
+            stats.forEach(server => {
+                html += '<tr>';
+                html += `<td><b>${server.server_name}</b> (ID: ${server.server_id})</td>`;
+                html += `<td>${Math.round(server.avg_online || 0).toLocaleString('ru-RU')}</td>`;
+                html += `<td>${(server.max_online_value || 0).toLocaleString('ru-RU')}</td>`;
+                html += `<td>${(server.min_online || 0).toLocaleString('ru-RU')}</td>`;
+                html += `<td>${server.data_points || 0}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Загружаем статистику при загрузке страницы
+        loadStats('day');
+    </script>
+
+    <style>
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .stats-table th,
+        .stats-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .stats-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .stats-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin-right: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+    </style>
+</body>
+</html>
+
+

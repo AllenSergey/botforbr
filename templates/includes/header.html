@@ -1,0 +1,30 @@
+{% macro render_header(title, active_page=None, action_button=None) %}
+<header>
+    <h1>{{ title }}</h1>
+    <nav>
+        <a href="/" class="nav-link {% if active_page == 'index' %}active{% endif %}">Бизнесы</a>
+        <a href="/types" class="nav-link {% if active_page == 'types' %}active{% endif %}">Типы бизнесов</a>
+        <a href="/business-locations" class="nav-link {% if active_page == 'business-locations' %}active{% endif %}">📍 Расположение бизнесов</a>
+        <a href="/promocodes" class="nav-link {% if active_page == 'promocodes' %}active{% endif %}">🎁 Промокоды BR</a>
+        <a href="/bot-promocodes" class="nav-link {% if active_page == 'bot-promocodes' %}active{% endif %}">🎁 Промокоды бота</a>
+        <a href="/stats" class="nav-link {% if active_page == 'stats' %}active{% endif %}">📊 Статистика</a>
+        <a href="/server-stats" class="nav-link {% if active_page == 'server-stats' %}active{% endif %}">🖥️ Онлайн серверов</a>
+        <a href="/broadcasts" class="nav-link {% if active_page == 'broadcasts' %}active{% endif %}">📢 Рассылки</a>
+        <a href="/giveaways" class="nav-link {% if active_page == 'giveaways' %}active{% endif %}">🎁 Розыгрыши</a>
+        <a href="/channels" class="nav-link {% if active_page == 'channels' %}active{% endif %}">📢 Каналы</a>
+        <a href="/advertising" class="nav-link {% if active_page == 'advertising' %}active{% endif %}">📢 Реклама</a>
+        <a href="/cases" class="nav-link {% if active_page == 'cases' %}active{% endif %}">📦 Кейсы</a>
+        <a href="/case-verification" class="nav-link {% if active_page == 'case-verification' %}active{% endif %}">🔗 Проверка ссылок</a>
+        <a href="/users" class="nav-link {% if active_page == 'users' %}active{% endif %}">👥 Пользователи</a>
+        <a href="/withdrawals" class="nav-link {% if active_page == 'withdrawals' %}active{% endif %}">💸 Выводы</a>
+        <a href="/referrals" class="nav-link {% if active_page == 'referrals' %}active{% endif %}">👥 Рефералы</a>
+        {% if action_button %}
+            {% if action_button is string %}
+                <span style="margin-left: auto;">{{ action_button|safe }}</span>
+            {% else %}
+                <a href="{{ action_button.url }}" class="btn btn-small btn-primary" style="margin-left: auto;">{{ action_button.text }}</a>
+            {% endif %}
+        {% endif %}
+    </nav>
+</header>
+{% endmacro %}

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRHelper - Детали рассылки</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .detail-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+        .detail-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .detail-meta {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .stat-success { color: #28a745; }
+        .stat-failed { color: #dc3545; }
+        .stat-pending { color: #ffc107; }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-draft { background: #6c757d; color: white; }
+        .status-sending { background: #007bff; color: white; }
+        .status-sent { background: #28a745; color: white; }
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .users-table th,
+        .users-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .users-table th {
+            background: #f5f5f5;
+            font-weight: bold;
+        }
+        .user-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .user-status-sent { background: #d4edda; color: #155724; }
+        .user-status-failed { background: #f8d7da; color: #721c24; }
+        .user-status-pending { background: #fff3cd; color: #856404; }
+        .message-preview {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📢 BRHelper - Детали рассылки</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link active">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="detail-card">
+                <div class="detail-header">
+                    <div>
+                        <div class="detail-title">
+                            Рассылка #{{ broadcast.id }}
+                            <span class="status-badge status-{{ broadcast.status }}">
+                                {% if broadcast.status == 'draft' %}Черновик
+                                {% elif broadcast.status == 'sending' %}Отправка
+                                {% elif broadcast.status == 'sent' %}Отправлено
+                                {% else %}{{ broadcast.status }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="detail-meta">
+                            📅 Создана: {{ broadcast.created_at }}
+                            {% if broadcast.sent_at %}
+                            <br>📤 Отправлена: {{ broadcast.sent_at }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <form method="post" action="/broadcasts/delete/{{ broadcast.id }}" style="display: inline;" 
+                              onsubmit="return confirm('Вы уверены, что хотите удалить эту рассылку?');">
+                            <button type="submit" class="btn btn-delete">🗑️ Удалить</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="message-preview">
+                    <strong>Содержание сообщения:</strong><br>
+                    {% if broadcast.message_type == 'forward' %}
+                    📤 Пересланное сообщение из чата/канала
+                    {% else %}
+                    {% if broadcast.message_text %}
+                    {{ broadcast.message_text }}
+                    {% else %}
+                    (Текст отсутствует)
+                    {% endif %}
+                    {% endif %}
+                    {% if broadcast.image_path %}
+                    <br><br>📷 Изображение прикреплено
+                    {% endif %}
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total }}</div>
+                        <div class="stat-label">Всего получателей</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value stat-success">{{ stats.sent }}</div>
+                        <div class="stat-label">✅ Отправлено</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value stat-failed">{{ stats.failed }}</div>
+                        <div class="stat-label">❌ Ошибок</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value stat-pending">{{ stats.pending }}</div>
+                        <div class="stat-label">⏳ В ожидании</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <h2>Статусы по пользователям</h2>
+                {% if users_status %}
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID пользователя</th>
+                            <th>Имя</th>
+                            <th>Username</th>
+                            <th>Статус</th>
+                            <th>Время отправки</th>
+                            <th>Ошибка</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_status in users_status %}
+                        <tr>
+                            <td>{{ user_status.user_id }}</td>
+                            <td>{{ user_status.first_name or '-' }}</td>
+                            <td>@{{ user_status.username or '-' }}</td>
+                            <td>
+                                <span class="user-status user-status-{{ user_status.status }}">
+                                    {% if user_status.status == 'sent' %}✅ Отправлено
+                                    {% elif user_status.status == 'failed' %}❌ Ошибка
+                                    {% elif user_status.status == 'pending' %}⏳ В ожидании
+                                    {% else %}{{ user_status.status }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>{{ user_status.sent_at or '-' }}</td>
+                            <td>{{ user_status.error_message or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>Нет данных о статусах пользователей.</p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

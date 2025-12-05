@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить бизнес - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>➕ Добавить бизнес</h1>
+            <nav>
+                <a href="/" class="nav-link active">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <form method="post" action="/add-business" class="form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Название бизнеса:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="info">Информация (финка):</label>
+                    <textarea id="info" name="info" rows="5" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="image">Скриншот финки бизнеса:</label>
+                    <input type="file" id="image" name="image" accept="image/*">
+                    <small>Загрузите изображение скриншота финки бизнеса</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="image_url">Или укажите URL изображения:</label>
+                    <input type="url" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+                    <small>Если указан URL, он будет использован вместо загруженного файла</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Тип бизнеса:</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="business_type" value="unique" checked onchange="toggleNumberedFields()">
+                            Уникальный
+                        </label>
+                        <label>
+                            <input type="radio" name="business_type" value="numbered" onchange="toggleNumberedFields()">
+                            Номерной
+                        </label>
+                    </div>
+                </div>
+
+                <div id="numbered-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="type_id">Тип номерного бизнеса:</label>
+                        <select id="type_id" name="type_id">
+                            <option value="">Выберите тип</option>
+                            {% for type in types %}
+                            <option value="{{ type.id }}">{{ type.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="number">Номер:</label>
+                        <input type="number" id="number" name="number" min="1">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                    <a href="/" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        function toggleNumberedFields() {
+            const numberedFields = document.getElementById('numbered-fields');
+            const numberedRadio = document.querySelector('input[value="numbered"]');
+            numberedFields.style.display = numberedRadio.checked ? 'block' : 'none';
+            
+            if (numberedRadio.checked) {
+                document.getElementById('type_id').required = true;
+                document.getElementById('number').required = true;
+            } else {
+                document.getElementById('type_id').required = false;
+                document.getElementById('number').required = false;
+            }
+        }
+    </script>
+</body>
+</html>
+

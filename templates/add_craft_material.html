@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить материал для крафта - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>➕ Добавить материал для крафта</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link active">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <form method="post" action="/add-craft-material" class="form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Название материала *:</label>
+                    <input type="text" id="name" name="name" required placeholder="Например: Железная руда">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание:</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Описание материала"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="location_info">Где найти:</label>
+                    <textarea id="location_info" name="location_info" rows="4" placeholder="Подробное описание где можно найти этот материал"></textarea>
+                    <small>Опишите где игрок может найти этот материал</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="image">Изображение материала:</label>
+                    <input type="file" id="image" name="image" accept="image/*">
+                    <small>Загрузите изображение материала</small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">✅ Добавить</button>
+                    <a href="/craft-materials" class="btn btn-secondary">❌ Отмена</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>
+

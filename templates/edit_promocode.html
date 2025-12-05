@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать промокод - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script>
+        function updateRewardFields() {
+            const rewardType = document.getElementById('reward_type').value;
+            const caseGroup = document.getElementById('case_group');
+            const rewardValueLabel = document.querySelector('label[for="reward_value"]');
+            
+            if (rewardType === 'case_spins') {
+                caseGroup.style.display = 'block';
+                rewardValueLabel.textContent = 'Количество прокруток:';
+            } else {
+                caseGroup.style.display = 'none';
+                document.getElementById('case_id').value = '';
+                rewardValueLabel.textContent = 'Количество доната:';
+            }
+        }
+        
+        // Инициализация при загрузке страницы
+        window.onload = function() {
+            updateRewardFields();
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("✏️ Редактировать промокод бота", "bot-promocodes") }}
+
+        <main>
+            <form method="post" action="/bot-promocodes/edit/{{ promocode.id }}" class="form">
+                <div class="form-group">
+                    <label for="code">Код промокода:</label>
+                    <input type="text" id="code" name="code" required value="{{ promocode.code }}">
+                    <small>Можно использовать буквы, цифры и символ # (например: #allen, PROMO123)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="reward_type">Тип награды:</label>
+                    <select id="reward_type" name="reward_type" required onchange="updateRewardFields()">
+                        <option value="donate" {% if promocode.reward_type == 'donate' %}selected{% endif %}>💰 Донат</option>
+                        <option value="case_spins" {% if promocode.reward_type == 'case_spins' %}selected{% endif %}>🎁 Бесплатные прокрутки кейса</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="case_group" style="display: {% if promocode.reward_type == 'case_spins' %}block{% else %}none{% endif %};">
+                    <label for="case_id">Кейс:</label>
+                    <select id="case_id" name="case_id">
+                        <option value="">Выберите кейс</option>
+                        {% for case in cases %}
+                        <option value="{{ case.id }}" {% if promocode.case_id == case.id %}selected{% endif %}>{{ case.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <small>Обязательно для типа "Бесплатные прокрутки кейса"</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="reward_value">{% if promocode.reward_type == 'case_spins' %}Количество прокруток:{% else %}Количество доната:{% endif %}</label>
+                    <input type="number" id="reward_value" name="reward_value" required min="1" value="{{ promocode.reward_value }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="max_uses">Максимальное количество использований:</label>
+                    <input type="number" id="max_uses" name="max_uses" required min="1" value="{{ promocode.max_uses }}">
+                    <small>Текущее количество использований: <strong>{{ promocode.current_uses }}</strong></small>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_active" value="true" {% if promocode.is_active %}checked{% endif %}>
+                        Активен
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <a href="/bot-promocodes" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>

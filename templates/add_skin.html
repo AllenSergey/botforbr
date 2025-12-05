@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить скин - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>➕ Добавить скин</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link active">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <form method="post" action="/add-skin" class="form">
+                <div class="form-group">
+                    <label for="internal_id">ID (internalId) *:</label>
+                    <input type="number" id="internal_id" name="internal_id" required>
+                    <small>Уникальный ID скина</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="model_id">ID модели (modelId) *:</label>
+                    <input type="number" id="model_id" name="model_id" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="name">Название скина *:</label>
+                    <input type="text" id="name" name="name" required placeholder="Например: Одежда 11589">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание:</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Описание скина"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="rarity">Редкость:</label>
+                    <input type="number" id="rarity" name="rarity" min="0" max="10" value="0">
+                    <small>Число от 0 до 10 (количество звезд)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="trade_max_price">Максимальная цена продажи:</label>
+                    <input type="number" id="trade_max_price" name="trade_max_price" min="0" value="0" placeholder="0">
+                    <small>Максимальная цена продажи в рублях</small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">✅ Добавить</button>
+                    <a href="/skins" class="btn btn-secondary">❌ Отмена</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>
+

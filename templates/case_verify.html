@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка доступа к кейсу</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        .timer {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0;
+            min-height: 60px;
+        }
+        .message {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .check-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: none;
+        }
+        .check-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        .check-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎁 Проверка доступа</h1>
+        <div class="message">
+            Для открытия кейса необходимо провести на этой странице минимум <strong>10 секунд</strong>.
+        </div>
+        <div class="timer" id="timer">10</div>
+        <button class="check-button" id="checkButton" onclick="checkVerification()">
+            ✅ Проверить выполнение
+        </button>
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        const sessionToken = '{{ session_token }}';
+        let timeSpent = 0;
+        let timerInterval;
+        let startTime = Date.now();
+
+        function updateTimer() {
+            timeSpent = Math.floor((Date.now() - startTime) / 1000);
+            const remaining = Math.max(0, 10 - timeSpent);
+            
+            if (remaining > 0) {
+                document.getElementById('timer').textContent = remaining;
+            } else {
+                document.getElementById('timer').textContent = '✅ Готово!';
+                document.getElementById('checkButton').style.display = 'inline-block';
+                clearInterval(timerInterval);
+            }
+        }
+
+        timerInterval = setInterval(updateTimer, 100);
+        updateTimer();
+
+        async function checkVerification() {
+            const button = document.getElementById('checkButton');
+            const status = document.getElementById('status');
+            
+            button.disabled = true;
+            button.innerHTML = 'Проверка...<span class="loading"></span>';
+            status.style.display = 'none';
+
+            try {
+                // Получаем user_id из Telegram WebApp или из URL параметров
+                let userId = null;
+                if (window.Telegram && window.Telegram.WebApp) {
+                    userId = window.Telegram.WebApp.initDataUnsafe?.user?.id;
+                }
+                
+                // Если нет WebApp, пытаемся получить из URL
+                if (!userId) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    userId = urlParams.get('user_id');
+                }
+
+                if (!userId) {
+                    throw new Error('Не удалось определить ID пользователя');
+                }
+
+                const formData = new FormData();
+                formData.append('session_token', sessionToken);
+                formData.append('user_id', userId);
+
+                const response = await fetch('/api/case-verify/check', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    status.className = 'status success';
+                    status.textContent = '✅ ' + data.message + ' Теперь вы можете вернуться в бот и открыть кейс!';
+                    status.style.display = 'block';
+                    button.style.display = 'none';
+                    
+                    // Закрываем окно через 3 секунды, если это Telegram WebApp
+                    if (window.Telegram && window.Telegram.WebApp) {
+                        setTimeout(() => {
+                            window.Telegram.WebApp.close();
+                        }, 3000);
+                    }
+                } else {
+                    status.className = 'status error';
+                    status.textContent = '❌ ' + data.message;
+                    status.style.display = 'block';
+                    button.disabled = false;
+                    button.innerHTML = '✅ Проверить выполнение';
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = '❌ Ошибка: ' + error.message;
+                status.style.display = 'block';
+                button.disabled = false;
+                button.innerHTML = '✅ Проверить выполнение';
+            }
+        }
+    </script>
+</body>
+</html>

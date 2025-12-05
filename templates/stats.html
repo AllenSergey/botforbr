@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("📊 BRHelper - Статистика", "stats") }}
+
+        <main>
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <h3>👥 Всего пользователей</h3>
+                    <div class="stat-value">{{ stats.total }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>📅 За сегодня</h3>
+                    <div class="stat-value">{{ stats.today }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>📆 За неделю</h3>
+                    <div class="stat-value">{{ stats.week }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>📊 За месяц</h3>
+                    <div class="stat-value">{{ stats.month }}</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📈 Активность пользователей за последние 30 дней</h2>
+                <canvas id="activityChart" width="400" height="150"></canvas>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Данные для графика
+        const dailyStats = {{ daily_stats | tojson }};
+        
+        const labels = dailyStats.map(item => item.date);
+        const uniqueUsers = dailyStats.map(item => item.unique_users);
+        const totalActions = dailyStats.map(item => item.total_actions);
+
+        const ctx = document.getElementById('activityChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Уникальных пользователей',
+                        data: uniqueUsers,
+                        borderColor: 'rgb(102, 126, 234)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Всего действий',
+                        data: totalActions,
+                        borderColor: 'rgb(118, 75, 162)',
+                        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    title: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Уникальных пользователей'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Всего действий'
+                        },
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

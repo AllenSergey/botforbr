@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRHelper - Управление проверкой ссылок для кейсов</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("🔗 Управление проверкой ссылок для кейсов", "case-verification") }}
+        
+        <div class="section">
+            <h2>Настройки системы</h2>
+            <form method="post" action="/case-verification/settings">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_enabled" {% if settings.is_enabled %}checked{% endif %}>
+                        Включить систему проверки ссылок
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label for="rotation_interval_minutes">Интервал ротации ссылок (минуты):</label>
+                    <input type="number" id="rotation_interval_minutes" name="rotation_interval_minutes" 
+                           value="{{ settings.rotation_interval_minutes }}" min="1" required>
+                    <small>Ссылки будут чередоваться каждые указанное количество минут</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+            </form>
+            
+            {% if current_link %}
+            <div style="margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 5px;">
+                <strong>Текущая активная ссылка:</strong><br>
+                <a href="{{ current_link.url }}" target="_blank">{{ current_link.url }}</a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>Ссылки для проверки</h2>
+            <a href="/case-verification/links/add" class="btn btn-success" style="margin-bottom: 20px;">➕ Добавить ссылку</a>
+            
+            {% if links %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>URL</th>
+                        <th>Порядок</th>
+                        <th>Статус</th>
+                        <th>Кликов сегодня</th>
+                        <th>Всего кликов (7 дней)</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in links %}
+                    <tr>
+                        <td>{{ link.id }}</td>
+                        <td><a href="{{ link.url }}" target="_blank">{{ link.url[:50] }}{% if link.url|length > 50 %}...{% endif %}</a></td>
+                        <td>{{ link.display_order }}</td>
+                        <td>
+                            {% if link.is_active %}
+                            <span style="color: #28a745;">✅ Активна</span>
+                            {% else %}
+                            <span style="color: #dc3545;">❌ Неактивна</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if stats_by_link.get(link.id) %}
+                            {{ stats_by_link[link.id].today_clicks }}
+                            {% else %}
+                            0
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if stats_by_link.get(link.id) %}
+                            {{ stats_by_link[link.id].total_clicks }}
+                            {% else %}
+                            0
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="/case-verification/links/{{ link.id }}/update" style="display: inline;">
+                                <input type="hidden" name="is_active" value="{{ '0' if link.is_active else '1' }}">
+                                <button type="submit" class="btn btn-small btn-{{ 'secondary' if link.is_active else 'success' }}">
+                                    {{ 'Деактивировать' if link.is_active else 'Активировать' }}
+                                </button>
+                            </form>
+                            <form method="post" action="/case-verification/links/{{ link.id }}/delete" 
+                                  style="display: inline; margin-left: 5px;"
+                                  onsubmit="return confirm('Вы уверены, что хотите удалить эту ссылку?');">
+                                <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>Ссылки не добавлены</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

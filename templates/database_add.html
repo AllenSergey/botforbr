@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить запись - {{ table_name }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header(f"➕ Добавить запись в {table_name}", "database") }}
+
+        <main>
+            <div class="section">
+                <h2>Добавить новую запись</h2>
+                
+                <form method="post" action="/database/{{ table_name }}/add" class="form">
+                    {% for col in table_info %}
+                    {% if col.pk != 1 and col.name != 'created_at' and col.name != 'updated_at' %}
+                    <div class="form-group">
+                        <label for="{{ col.name }}">
+                            {{ col.name }}
+                            {% if col.notnull == 1 %}
+                            <span style="color: red;">*</span>
+                            {% endif %}
+                            {% if col.dflt_value %}
+                            <span style="color: #666; font-size: 12px;">(по умолчанию: {{ col.dflt_value }})</span>
+                            {% endif %}
+                        </label>
+                        
+                        {% if col.type == 'BOOLEAN' or (col.type == 'INTEGER' and col.dflt_value in ['0', '1']) %}
+                        <select name="{{ col.name }}" id="{{ col.name }}" {% if col.notnull == 1 %}required{% endif %}>
+                            <option value="">-- Выберите --</option>
+                            <option value="true">Да</option>
+                            <option value="false">Нет</option>
+                        </select>
+                        {% elif col.type == 'INTEGER' %}
+                        <input type="number" name="{{ col.name }}" id="{{ col.name }}" {% if col.notnull == 1 %}required{% endif %}>
+                        {% elif col.type == 'REAL' or col.type == 'NUMERIC' %}
+                        <input type="number" step="any" name="{{ col.name }}" id="{{ col.name }}" {% if col.notnull == 1 %}required{% endif %}>
+                        {% elif col.type == 'TEXT' %}
+                        <textarea name="{{ col.name }}" id="{{ col.name }}" rows="3" {% if col.notnull == 1 %}required{% endif %}></textarea>
+                        {% else %}
+                        <input type="text" name="{{ col.name }}" id="{{ col.name }}" {% if col.notnull == 1 %}required{% endif %}>
+                        {% endif %}
+                        
+                        <small style="color: #666; font-size: 12px;">Тип: {{ col.type }}</small>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <a href="/database/{{ table_name }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

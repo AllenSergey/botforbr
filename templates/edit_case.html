@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать кейс - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✏️ Редактировать кейс: {{ case.name }}</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link active">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section">
+                <h2>Информация о кейсе</h2>
+                <form method="post" action="/cases/edit/{{ case.id }}" class="form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="name">Название кейса:</label>
+                        <input type="text" id="name" name="name" value="{{ case.name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Описание:</label>
+                        <textarea id="description" name="description" rows="5">{{ case.description or '' }}</textarea>
+                    </div>
+
+                    {% if case.image_path %}
+                    <div class="form-group">
+                        <label>Текущее изображение:</label>
+                        {% if case.image_path.startswith('http://') or case.image_path.startswith('https://') %}
+                        <img src="{{ case.image_path }}" alt="{{ case.name }}" style="max-width: 300px; max-height: 300px;" loading="lazy" />
+                        {% else %}
+                        <img src="/uploads/{{ case.image_path }}" alt="{{ case.name }}" style="max-width: 300px; max-height: 300px;" loading="lazy" />
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label for="image">Новое изображение кейса:</label>
+                        <input type="file" id="image" name="image" accept="image/*">
+                        <small>Оставьте пустым, чтобы не изменять изображение</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="image_url">Или укажите URL изображения:</label>
+                        <input type="url" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+                        <small>Если указан URL, он будет использован вместо загруженного файла</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="display_order">Порядок отображения:</label>
+                        <input type="number" id="display_order" name="display_order" value="{{ case.display_order }}" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="is_active" value="true" {% if case.is_active %}checked{% endif %}>
+                            Активен
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <a href="/cases" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>Призы в кейсе</h2>
+                <a href="/cases/{{ case.id }}/statistics" class="btn btn-info">📊 Статистика открытий</a>
+                
+                {% if prizes %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Описание</th>
+                                <th>Донат</th>
+                                <th>Шанс (%)</th>
+                                <th>Порядок</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prize in prizes %}
+                            <tr>
+                                <td><strong>{{ prize.prize_name }}</strong></td>
+                                <td>{{ prize.prize_description or '-' }}</td>
+                                <td>{{ prize.donate_amount }}</td>
+                                <td>{{ prize.drop_chance }}</td>
+                                <td>{{ prize.display_order }}</td>
+                                <td>
+                                    {% if prize.is_active %}
+                                    <span class="badge badge-success">Активен</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">Неактивен</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button onclick="editPrize({{ prize.id }}, '{{ prize.prize_name|replace("'", "\\'") }}', '{{ (prize.prize_description or '')|replace("'", "\\'") }}', {{ prize.donate_amount }}, {{ prize.drop_chance }}, {{ prize.display_order }}, {{ 1 if prize.is_active else 0 }})" class="btn btn-small btn-edit">✏️</button>
+                                    <form method="post" action="/cases/prizes/delete/{{ prize.id }}" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить этот приз?');">
+                                        <button type="submit" class="btn btn-small btn-delete">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p>В этом кейсе пока нет призов. Добавьте первый приз ниже.</p>
+                {% endif %}
+
+                <h3>Добавить новый приз</h3>
+                <form method="post" action="/cases/{{ case.id }}/prizes/add" class="form">
+                    <div class="form-group">
+                        <label for="prize_name">Название приза:</label>
+                        <input type="text" id="prize_name" name="prize_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prize_description">Описание:</label>
+                        <textarea id="prize_description" name="prize_description" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="donate_amount">Количество доната:</label>
+                        <input type="number" id="donate_amount" name="donate_amount" value="0" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="drop_chance">Шанс выпадения (%):</label>
+                        <input type="number" id="drop_chance" name="drop_chance" step="0.01" min="0" max="100" required>
+                        <small>Сумма шансов всех призов должна быть 100%</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="display_order">Порядок отображения:</label>
+                        <input type="number" id="display_order" name="display_order" value="0" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="is_active" value="true" checked>
+                            Активен
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Добавить приз</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно для редактирования приза -->
+    <div id="editPrizeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 8px; max-width: 500px; width: 90%;">
+            <h3>Редактировать приз</h3>
+            <form method="post" id="editPrizeForm" class="form">
+                <input type="hidden" id="edit_prize_id" name="prize_id">
+                
+                <div class="form-group">
+                    <label for="edit_prize_name">Название приза:</label>
+                    <input type="text" id="edit_prize_name" name="prize_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_prize_description">Описание:</label>
+                    <textarea id="edit_prize_description" name="prize_description" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_donate_amount">Количество доната:</label>
+                    <input type="number" id="edit_donate_amount" name="donate_amount" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_drop_chance">Шанс выпадения (%):</label>
+                    <input type="number" id="edit_drop_chance" name="drop_chance" step="0.01" min="0" max="100" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_display_order">Порядок отображения:</label>
+                    <input type="number" id="edit_display_order" name="display_order" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="edit_is_active" name="is_active" value="true">
+                        Активен
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" onclick="closeEditModal()" class="btn btn-secondary">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function editPrize(id, name, description, donateAmount, dropChance, displayOrder, isActive) {
+            document.getElementById('edit_prize_id').value = id;
+            document.getElementById('edit_prize_name').value = name;
+            document.getElementById('edit_prize_description').value = description || '';
+            document.getElementById('edit_donate_amount').value = donateAmount;
+            document.getElementById('edit_drop_chance').value = dropChance;
+            document.getElementById('edit_display_order').value = displayOrder;
+            document.getElementById('edit_is_active').checked = isActive == 1;
+            
+            document.getElementById('editPrizeForm').action = '/cases/prizes/edit/' + id;
+            document.getElementById('editPrizeModal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editPrizeModal').style.display = 'none';
+        }
+
+        // Закрытие модального окна при клике вне его
+        document.getElementById('editPrizeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать промокод BLACK RUSSIA - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("✏️ Редактировать промокод BLACK RUSSIA", "promocodes") }}
+
+        <main>
+            <form method="post" action="/promocodes/edit/{{ promocode.id }}" class="form">
+                <div class="form-group">
+                    <label for="code">Код промокода:</label>
+                    <input type="text" id="code" name="code" required value="{{ promocode.code }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Описание:</label>
+                    <textarea id="description" name="description" rows="3">{{ promocode.description or '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="reward">Награда:</label>
+                    <input type="text" id="reward" name="reward" value="{{ promocode.reward or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_active" value="1" {% if promocode.is_active %}checked{% endif %}>
+                        Активен
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <a href="/promocodes" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>
+

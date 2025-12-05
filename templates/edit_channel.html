@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование канала - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✏️ Редактирование канала</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link active">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section">
+                <h2>Редактировать канал</h2>
+                <form method="post" action="/channels/edit/{{ channel.id }}" class="form">
+                    <div class="form-group">
+                        <label>ID канала:</label>
+                        <input type="text" value="{{ channel.channel_id }}" disabled style="background: var(--bg-light);">
+                        <small>ID канала нельзя изменить</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="channel_username">Username канала:</label>
+                        <input type="text" id="channel_username" name="channel_username" value="{{ channel.channel_username or '' }}" placeholder="@channel">
+                        <small>Username канала без @ (например, channel)</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="channel_title">Название канала:</label>
+                        <input type="text" id="channel_title" name="channel_title" value="{{ channel.channel_title or '' }}" placeholder="Название канала">
+                        <small>Отображаемое название канала</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="display_order">Порядок отображения:</label>
+                        <input type="number" id="display_order" name="display_order" value="{{ channel.display_order }}" min="0">
+                        <small>Чем меньше число, тем выше канал в списке</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="is_active" value="1" {% if channel.is_active %}checked{% endif %}>
+                            Канал активен
+                        </label>
+                        <small>Неактивные каналы не требуют подписки</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <a href="/channels" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

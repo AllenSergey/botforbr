@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Реклама - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("📢 Реклама", "advertising") }}
+
+        <main>
+            <div class="section">
+                <h2>Настройки прайс-листа и контакта</h2>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+                    Здесь вы можете настроить прайс-лист и контакт для связи, которые будут отображаться пользователям бота в разделе "Купить рекламу".
+                </p>
+                
+                <form method="post" action="/advertising/update" class="form">
+                    <div class="form-group">
+                        <label for="broadcast_price">💰 Цена рассылки в боте:</label>
+                        <input type="text" id="broadcast_price" name="broadcast_price" 
+                               value="{{ advertising_info.broadcast_price or '' }}" 
+                               placeholder="Например: 5000₽ или 50$">
+                        <small>Цена за рассылку в боте (количество пользователей подтягивается автоматически)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="giveaway_price">🎁 Цена розыгрыша в боте:</label>
+                        <input type="text" id="giveaway_price" name="giveaway_price" 
+                               value="{{ advertising_info.giveaway_price or '' }}" 
+                               placeholder="Например: 3000₽ или 30$">
+                        <small>Цена за проведение розыгрыша в боте</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="channel_post_price">📰 Цена поста в канале BLACK HELPER:</label>
+                        <input type="text" id="channel_post_price" name="channel_post_price" 
+                               value="{{ advertising_info.channel_post_price or '' }}" 
+                               placeholder="Например: 2000₽ или 20$">
+                        <small>Цена за размещение поста в канале BLACK HELPER</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact_info">📞 Контакт для связи:</label>
+                        <input type="text" id="contact_info" name="contact_info" 
+                               value="{{ advertising_info.contact_info or '' }}" 
+                               placeholder="Например: @username или +79991234567">
+                        <small>Контакт для связи с рекламодателями (Telegram username, номер телефона и т.д.)</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 Сохранить</button>
+                        <a href="/" class="btn btn-secondary">❌ Отмена</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2>📋 Предпросмотр</h2>
+                <p style="color: var(--text-light); margin-bottom: 1rem;">
+                    Как будет выглядеть сообщение для пользователей:
+                </p>
+                <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--primary);">
+                    <div style="font-weight: bold; margin-bottom: 1rem; font-size: 1.1rem;">📢 Купить рекламу</div>
+                    <div style="margin-bottom: 1rem;">
+                        👋 Привет, хочешь купить рекламу у нас? - Отличное решение! 💪<br><br>
+                        Мы предоставляем рекламу в боте по доступным ценам! 🎯<br><br>
+                        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+                        💰 <strong>Прайс-лист:</strong><br><br>
+                        📤 Рассылка в боте (количество пользователей - <strong>{{ total_users }}</strong>) - 
+                        <strong>{{ advertising_info.broadcast_price or 'уточняйте' }}</strong><br><br>
+                        🎁 Розыгрыш в боте - <strong>{{ advertising_info.giveaway_price or 'уточняйте' }}</strong><br><br>
+                        📰 Пост в канале BLACK HELPER - <strong>{{ advertising_info.channel_post_price or 'уточняйте' }}</strong><br><br>
+                        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br><br>
+                        📞 Для связи пишите на этот контакт - <strong>{{ advertising_info.contact_info or 'уточняйте' }}</strong><br><br>
+                        💼 Мы всегда открыты к сотрудничеству! 🚀
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+
+

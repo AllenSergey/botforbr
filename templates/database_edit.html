@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать запись - {{ table_name }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header(f"✏️ Редактировать запись в {table_name}", "database") }}
+
+        <main>
+            <div class="section">
+                <h2>Редактировать запись</h2>
+                
+                <form method="post" action="/database/{{ table_name }}/{{ row[primary_key_column] }}/edit" class="form">
+                    {% for col in table_info %}
+                    <div class="form-group">
+                        <label for="{{ col.name }}">
+                            {{ col.name }}
+                            {% if col.pk == 1 %}
+                            <span style="color: #999; font-size: 12px;">(ID)</span>
+                            {% endif %}
+                            {% if col.notnull == 1 and col.pk != 1 %}
+                            <span style="color: red;">*</span>
+                            {% endif %}
+                        </label>
+                        
+                        {% if col.pk == 1 %}
+                        <input type="text" name="{{ col.name }}" id="{{ col.name }}" value="{{ row[col.name] }}" readonly style="background: #f5f5f5;">
+                        {% elif col.type == 'BOOLEAN' or (col.type == 'INTEGER' and col.dflt_value in ['0', '1']) %}
+                        <select name="{{ col.name }}" id="{{ col.name }}" {% if col.notnull == 1 and col.pk != 1 %}required{% endif %}>
+                            {% set current_value = row[col.name] %}
+                            <option value="">-- Выберите --</option>
+                            <option value="true" {% if current_value == 1 or current_value == True %}selected{% endif %}>Да</option>
+                            <option value="false" {% if current_value == 0 or current_value == False %}selected{% endif %}>Нет</option>
+                        </select>
+                        {% elif col.type == 'INTEGER' %}
+                        <input type="number" name="{{ col.name }}" id="{{ col.name }}" value="{{ row[col.name] if row[col.name] is not none else '' }}" {% if col.notnull == 1 and col.pk != 1 %}required{% endif %}>
+                        {% elif col.type == 'REAL' or col.type == 'NUMERIC' %}
+                        <input type="number" step="any" name="{{ col.name }}" id="{{ col.name }}" value="{{ row[col.name] if row[col.name] is not none else '' }}" {% if col.notnull == 1 and col.pk != 1 %}required{% endif %}>
+                        {% elif col.type == 'TEXT' %}
+                        <textarea name="{{ col.name }}" id="{{ col.name }}" rows="3" {% if col.notnull == 1 and col.pk != 1 %}required{% endif %}>{{ row[col.name] if row[col.name] is not none else '' }}</textarea>
+                        {% else %}
+                        <input type="text" name="{{ col.name }}" id="{{ col.name }}" value="{{ row[col.name] if row[col.name] is not none else '' }}" {% if col.notnull == 1 and col.pk != 1 %}required{% endif %}>
+                        {% endif %}
+                        
+                        <small style="color: #666; font-size: 12px;">Тип: {{ col.type }}</small>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <a href="/database/{{ table_name }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

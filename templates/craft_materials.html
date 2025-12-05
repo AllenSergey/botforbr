@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Материалы для крафта - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔨 BRHelper - Материалы для крафта</h1>
+            <nav>
+                <a href="/" class="nav-link">Бизнесы</a>
+                <a href="/types" class="nav-link">Типы бизнесов</a>
+                <a href="/business-locations" class="nav-link">📍 Расположение бизнесов</a>
+                <a href="/update-leak" class="nav-link">📢 Слив обновления</a>
+                <a href="/promocodes" class="nav-link">Промокоды</a>
+                <a href="/craft-materials" class="nav-link active">Крафты</a>
+                <a href="/skins" class="nav-link">Скины</a>
+                <a href="/stats" class="nav-link">📊 Статистика</a>
+                <a href="/server-stats" class="nav-link">🖥️ Онлайн серверов</a>
+                <a href="/broadcasts" class="nav-link">📢 Рассылки</a>
+                <a href="/channels" class="nav-link">📢 Каналы</a>
+                <a href="/cases" class="nav-link">📦 Кейсы</a>
+                <a href="/users" class="nav-link">👥 Пользователи</a>
+                <a href="/withdrawals" class="nav-link">💸 Выводы</a>
+                <a href="/add-craft-material" class="btn btn-primary">+ Добавить материал</a>
+            </nav>
+        </header>
+
+        <main>
+            {% if materials %}
+            <div class="materials-grid">
+                {% for material in materials %}
+                <div class="material-card">
+                    <div class="material-header">
+                        <h3>🔨 {{ material.name }}</h3>
+                        <div class="material-actions">
+                            <a href="/edit-craft-material/{{ material.id }}" class="btn btn-sm btn-primary">✏️</a>
+                            <form method="post" action="/delete-craft-material/{{ material.id }}" style="display: inline;" 
+                                  onsubmit="return confirm('Вы уверены, что хотите удалить этот материал?');">
+                                <button type="submit" class="btn btn-sm btn-delete">🗑️</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    {% if material.image_path %}
+                    <div class="material-image">
+                        <img src="/uploads/{{ material.image_path }}" alt="{{ material.name }}" />
+                    </div>
+                    {% endif %}
+                    
+                    {% if material.description %}
+                    <p class="material-description">{{ material.description }}</p>
+                    {% endif %}
+                    
+                    {% if material.location_info %}
+                    <p class="material-location"><strong>📍 Где найти:</strong> {{ material.location_info }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>Материалов для крафта пока нет. Добавьте первый материал!</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
+
