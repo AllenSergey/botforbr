@@ -242,10 +242,15 @@ class Database:
                 )
             """)
             
-            # Индекс для быстрого поиска статусов рассылки
+            # Индексы для быстрого поиска статусов рассылки
             await db.execute("""
                 CREATE INDEX IF NOT EXISTS idx_broadcast_status 
                 ON broadcast_status(broadcast_id, status)
+            """)
+            # Составной индекс для оптимизации оконных функций и подзапросов
+            await db.execute("""
+                CREATE INDEX IF NOT EXISTS idx_broadcast_user_id 
+                ON broadcast_status(broadcast_id, user_id, id DESC)
             """)
             
             # Миграция: добавляем новые колонки в таблицу broadcasts, если их нет
@@ -554,9 +559,22 @@ class Database:
                     image_path TEXT,
                     is_active BOOLEAN DEFAULT 1,
                     display_order INTEGER DEFAULT 0,
+                    is_stars_case BOOLEAN DEFAULT 0,
+                    stars_price INTEGER DEFAULT 0,
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            
+            # Миграция: добавляем поля для Stars кейсов, если их нет
+            try:
+                await db.execute("ALTER TABLE cases ADD COLUMN is_stars_case BOOLEAN DEFAULT 0")
+            except aiosqlite.OperationalError:
+                pass  # Колонка уже существует
+            
+            try:
+                await db.execute("ALTER TABLE cases ADD COLUMN stars_price INTEGER DEFAULT 0")
+            except aiosqlite.OperationalError:
+                pass  # Колонка уже существует
             
             # Таблица призов в кейсах
             await db.execute("""
@@ -645,9 +663,16 @@ class Database:
                     display_order INTEGER DEFAULT 0,
                     is_active BOOLEAN DEFAULT 1,
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    last_used_at DATETIME
+                    last_used_at DATETIME,
+                    post_date DATETIME
                 )
             """)
+            
+            # Миграция: добавляем поле post_date, если его нет
+            try:
+                await db.execute("ALTER TABLE case_verification_links ADD COLUMN post_date DATETIME")
+            except aiosqlite.OperationalError:
+                pass  # Колонка уже существует
             
             # Таблица кликов по ссылкам (статистика по дням)
             await db.execute("""
@@ -704,9 +729,16 @@ class Database:
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                     completed_at DATETIME,
                     completed_by_user_id INTEGER,
+                    rejection_reason TEXT,
                     FOREIGN KEY (user_id) REFERENCES users_stats(user_id)
                 )
             """)
+            
+            # Миграция: добавляем поле rejection_reason, если его нет
+            try:
+                await db.execute("ALTER TABLE withdrawal_requests ADD COLUMN rejection_reason TEXT")
+            except aiosqlite.OperationalError:
+                pass  # Колонка уже существует
             
             # Таблица промокодов для BLACK RUSSIA (старая система - просто список промокодов)
             await db.execute("""
@@ -1937,43 +1969,80 @@ class Database:
         """Получить статистику рассылки (только уникальные пользователи, последняя запись для каждого)"""
         async with aiosqlite.connect(self.db_path) as db:
             db.row_factory = aiosqlite.Row
+            # Оптимизированный запрос с использованием оконной функции
             cursor = await db.execute("""
+                WITH latest_status AS (
+                    SELECT bs.user_id, bs.status,
+                           ROW_NUMBER() OVER (PARTITION BY bs.user_id ORDER BY bs.id DESC) as rn
+                    FROM broadcast_status bs
+                    WHERE bs.broadcast_id = ?
+                )
                 SELECT 
-                    COUNT(DISTINCT user_id) as total,
+                    COUNT(*) as total,
                     SUM(CASE WHEN status = 'sent' THEN 1 ELSE 0 END) as sent,
                     SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed,
                     SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending
-                FROM (
-                    SELECT bs.user_id, bs.status
-                    FROM broadcast_status bs
-                    WHERE bs.broadcast_id = ?
-                    AND bs.id = (
-                        SELECT MAX(id) 
-                        FROM broadcast_status bs2 
-                        WHERE bs2.broadcast_id = bs.broadcast_id 
-                        AND bs2.user_id = bs.user_id
-                    )
-                )
+                FROM latest_status
+                WHERE rn = 1
             """, (broadcast_id,))
             row = await cursor.fetchone()
             return dict(row) if row else {'total': 0, 'sent': 0, 'failed': 0, 'pending': 0}
 
-    async def get_broadcast_users_status(self, broadcast_id: int) -> List[Dict]:
+    async def get_broadcast_users_status(self, broadcast_id: int, limit: int = None, offset: int = 0) -> List[Dict]:
         """Получить статусы всех пользователей для рассылки (только последняя запись для каждого пользователя)"""
         async with aiosqlite.connect(self.db_path) as db:
             db.row_factory = aiosqlite.Row
-            cursor = await db.execute("""
-                SELECT bs.*, us.username, us.first_name, us.last_name
+            # Оптимизированный запрос с использованием оконной функции ROW_NUMBER
+            # Это намного быстрее, чем подзапрос для каждой строки
+            query = """
+                WITH latest_status AS (
+                    SELECT bs.*, us.username, us.first_name, us.last_name,
+                           ROW_NUMBER() OVER (PARTITION BY bs.user_id ORDER BY bs.id DESC) as rn
                 FROM broadcast_status bs
                 LEFT JOIN users_stats us ON bs.user_id = us.user_id
                 WHERE bs.broadcast_id = ?
-                AND bs.id = (
-                    SELECT MAX(id) 
-                    FROM broadcast_status bs2 
-                    WHERE bs2.broadcast_id = bs.broadcast_id 
-                    AND bs2.user_id = bs.user_id
                 )
-                ORDER BY bs.status, bs.sent_at DESC
+                SELECT id, broadcast_id, user_id, status, sent_at, error_message, 
+                       username, first_name, last_name
+                FROM latest_status
+                WHERE rn = 1
+                ORDER BY status, sent_at DESC
+            """
+            params = [broadcast_id]
+            if limit:
+                query += " LIMIT ? OFFSET ?"
+                params.extend([limit, offset])
+            cursor = await db.execute(query, tuple(params))
+            rows = await cursor.fetchall()
+            return [dict(row) for row in rows]
+    
+    async def get_broadcast_users_status_count(self, broadcast_id: int) -> int:
+        """Получить общее количество уникальных пользователей в рассылке"""
+        async with aiosqlite.connect(self.db_path) as db:
+            cursor = await db.execute("""
+                SELECT COUNT(DISTINCT user_id) as count
+                FROM broadcast_status
+                WHERE broadcast_id = ?
+            """, (broadcast_id,))
+            row = await cursor.fetchone()
+            return row[0] if row else 0
+
+    async def get_broadcast_pending_users(self, broadcast_id: int) -> List[Dict]:
+        """Получить список пользователей с pending статусом для рассылки"""
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            # Оптимизированный запрос с использованием оконной функции
+            cursor = await db.execute("""
+                WITH latest_status AS (
+                    SELECT bs.user_id, bs.status, us.username, us.first_name, us.last_name,
+                           ROW_NUMBER() OVER (PARTITION BY bs.user_id ORDER BY bs.id DESC) as rn
+                FROM broadcast_status bs
+                LEFT JOIN users_stats us ON bs.user_id = us.user_id
+                WHERE bs.broadcast_id = ?
+                )
+                SELECT DISTINCT user_id, username, first_name, last_name
+                FROM latest_status
+                WHERE rn = 1 AND status = 'pending'
             """, (broadcast_id,))
             rows = await cursor.fetchall()
             return [dict(row) for row in rows]
@@ -2206,7 +2275,7 @@ class Database:
             cursor = await db.execute("""
                 SELECT 
                     timestamp,
-                    AVG(total_online) as total_online,
+                    MAX(total_online) as total_online,
                     COUNT(*) as server_count
                 FROM server_online_stats
                 WHERE timestamp >= ?
@@ -2636,19 +2705,22 @@ class Database:
             return dict(row) if row else None
 
     async def add_case(self, name: str, description: str = None, image_path: str = None,
-                      display_order: int = 0, is_active: bool = True) -> int:
+                      display_order: int = 0, is_active: bool = True, 
+                      is_stars_case: bool = False, stars_price: int = 0) -> int:
         """Добавить новый кейс"""
         async with aiosqlite.connect(self.db_path) as db:
             cursor = await db.execute("""
-                INSERT INTO cases (name, description, image_path, display_order, is_active)
-                VALUES (?, ?, ?, ?, ?)
-            """, (name, description, image_path, display_order, 1 if is_active else 0))
+                INSERT INTO cases (name, description, image_path, display_order, is_active, is_stars_case, stars_price)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (name, description, image_path, display_order, 1 if is_active else 0, 
+                  1 if is_stars_case else 0, stars_price))
             await db.commit()
             return cursor.lastrowid
 
     async def update_case(self, case_id: int, name: str = None, description: str = None,
                          image_path: str = None, display_order: int = None,
-                         is_active: bool = None) -> bool:
+                         is_active: bool = None, is_stars_case: bool = None,
+                         stars_price: int = None) -> bool:
         """Обновить информацию о кейсе"""
         async with aiosqlite.connect(self.db_path) as db:
             updates = []
@@ -2669,6 +2741,12 @@ class Database:
             if is_active is not None:
                 updates.append("is_active = ?")
                 params.append(1 if is_active else 0)
+            if is_stars_case is not None:
+                updates.append("is_stars_case = ?")
+                params.append(1 if is_stars_case else 0)
+            if stars_price is not None:
+                updates.append("stars_price = ?")
+                params.append(stars_price)
             
             if not updates:
                 return False
@@ -3048,6 +3126,94 @@ class Database:
                 'period_opens': period_opens,
                 'prize_stats': prize_stats
             }
+    
+    async def get_stars_case_revenue(self, case_id: int) -> Dict:
+        """Получить статистику заработка от Stars кейса
+        
+        Returns:
+            Dict с ключами:
+            - total_stars: общее количество полученных звезд
+            - total_usd: общее количество долларов
+            - total_rub: общее количество рублей
+            - total_payouts_donate: общее количество выплаченных донатов
+            - total_payouts_rub: общее количество выплаченных рублей
+            - net_revenue_rub: чистая прибыль в рублях
+        """
+        # Получаем информацию о кейсе
+        case = await self.get_case(case_id)
+        if not case or not case.get('is_stars_case'):
+            return {
+                'total_stars': 0,
+                'total_usd': 0.0,
+                'total_rub': 0.0,
+                'total_payouts_donate': 0,
+                'total_payouts_rub': 0.0,
+                'net_revenue_rub': 0.0
+            }
+        
+        stars_price = case.get('stars_price', 0)
+        if stars_price <= 0:
+            return {
+                'total_stars': 0,
+                'total_usd': 0.0,
+                'total_rub': 0.0,
+                'total_payouts_donate': 0,
+                'total_payouts_rub': 0.0,
+                'net_revenue_rub': 0.0
+            }
+        
+        async with aiosqlite.connect(self.db_path) as db:
+            # Подсчитываем количество открытий Stars кейса
+            cursor = await db.execute("""
+                SELECT COUNT(*) FROM user_case_opens
+                WHERE case_id = ?
+            """, (case_id,))
+            total_opens = (await cursor.fetchone())[0]
+            
+            # Общее количество полученных звезд
+            total_stars = total_opens * stars_price
+            
+            # Конвертация в доллары: 737 звезд = 9.58 доллара
+            # 1 звезда = 9.58 / 737 = 0.013 доллара
+            stars_to_usd_rate = 9.58 / 737
+            total_usd = total_stars * stars_to_usd_rate
+            
+            # Конвертация в рубли (примерно 1 доллар = 80 рублей)
+            # Можно использовать текущий курс, но для простоты используем фиксированный
+            usd_to_rub_rate = 80.0
+            total_rub = total_usd * usd_to_rub_rate
+            
+            # Подсчитываем выплаты пользователям из balance_history
+            # Связываем через user_case_opens - находим все открытия Stars кейса
+            # и соответствующие выплаты по user_id и времени (в пределах 5 минут от открытия)
+            db.row_factory = aiosqlite.Row
+            cursor = await db.execute("""
+                SELECT SUM(bh.amount) as total_payouts
+                FROM balance_history bh
+                INNER JOIN user_case_opens uco ON bh.user_id = uco.user_id
+                WHERE uco.case_id = ?
+                AND bh.source = 'case_prize_stars'
+                AND ABS((julianday(bh.created_at) - julianday(uco.opened_at)) * 24 * 60) <= 5
+            """, (case_id,))
+            row = await cursor.fetchone()
+            total_payouts_donate = row['total_payouts'] if row and row['total_payouts'] else 0
+            
+            # Конвертация выплат в рубли: 1 рубль = 2 доната
+            # Значит 1 донат = 0.5 рубля
+            donate_to_rub_rate = 0.5
+            total_payouts_rub = total_payouts_donate * donate_to_rub_rate
+            
+            # Чистая прибыль
+            net_revenue_rub = total_rub - total_payouts_rub
+            
+            return {
+                'total_stars': total_stars,
+                'total_usd': round(total_usd, 2),
+                'total_rub': round(total_rub, 2),
+                'total_payouts_donate': total_payouts_donate,
+                'total_payouts_rub': round(total_payouts_rub, 2),
+                'net_revenue_rub': round(net_revenue_rub, 2)
+            }
 
     async def select_random_prize(self, case_id: int) -> Optional[Dict]:
         """Выбрать случайный приз из кейса на основе шансов"""
@@ -3255,8 +3421,49 @@ class Database:
     # Методы для работы с заявками на вывод
     async def create_withdrawal_request(self, user_id: int, amount: int, 
                                         game_nickname: str, server_name: str) -> int:
-        """Создать заявку на вывод доната"""
+        """Создать заявку на вывод доната (баланс списывается сразу)"""
         async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            # Создаем запись баланса, если её нет
+            await db.execute("""
+                INSERT OR IGNORE INTO user_balance (user_id, balance)
+                VALUES (?, 0)
+            """, (user_id,))
+            
+            # Проверяем текущий баланс перед списанием
+            cursor = await db.execute("""
+                SELECT balance FROM user_balance WHERE user_id = ?
+            """, (user_id,))
+            balance_row = await cursor.fetchone()
+            current_balance = balance_row[0] if balance_row else 0
+            
+            # Проверяем, достаточно ли средств
+            if current_balance < amount:
+                raise ValueError(f"Недостаточно средств на балансе. Текущий баланс: {current_balance}, требуется: {amount}")
+            
+            # Списываем баланс сразу при создании заявки
+            cursor = await db.execute("""
+                UPDATE user_balance 
+                SET balance = balance - ?, updated_at = CURRENT_TIMESTAMP
+                WHERE user_id = ? AND balance >= ?
+            """, (amount, user_id, amount))
+            
+            # Проверяем, что списание прошло успешно
+            if cursor.rowcount == 0:
+                raise ValueError(f"Не удалось списать баланс. Возможно, недостаточно средств.")
+            
+            # Добавляем запись в историю
+            await db.execute("""
+                INSERT INTO balance_history (user_id, amount, source, description)
+                VALUES (?, ?, ?, ?)
+            """, (
+                user_id,
+                -amount,
+                "withdrawal_request",
+                f"Заявка на вывод: {game_nickname} ({server_name})"
+            ))
+            
+            # Создаем заявку
             cursor = await db.execute("""
                 INSERT INTO withdrawal_requests (user_id, amount, game_nickname, server_name)
                 VALUES (?, ?, ?, ?)
@@ -3303,7 +3510,7 @@ class Database:
             return [dict(row) for row in rows]
 
     async def complete_withdrawal_request(self, request_id: int, completed_by_user_id: int) -> bool:
-        """Отметить заявку на вывод как выполненную"""
+        """Отметить заявку на вывод как выполненную (баланс уже списан при создании)"""
         async with aiosqlite.connect(self.db_path) as db:
             db.row_factory = aiosqlite.Row
             # Получаем информацию о заявке в той же транзакции
@@ -3316,40 +3523,119 @@ class Database:
             
             request = dict(request_row)
             
-            # Обновляем статус заявки
+            # Проверяем, что заявка еще в статусе pending
+            if request['status'] != 'pending':
+                return False
+            
+            # Обновляем статус заявки (баланс уже списан при создании заявки)
+            # Используем WHERE с проверкой статуса для защиты от повторного подтверждения
             cursor = await db.execute("""
                 UPDATE withdrawal_requests
                 SET status = 'completed',
                     completed_at = datetime('now'),
                     completed_by_user_id = ?
-                WHERE id = ?
+                WHERE id = ? AND status = 'pending'
             """, (completed_by_user_id, request_id))
             
             if cursor.rowcount == 0:
                 return False
             
-            # Создаем запись баланса, если её нет
+            # Обновляем запись в истории баланса для ЭТОЙ конкретной заявки
+            # Используем более точный поиск по времени создания заявки
             await db.execute("""
-                INSERT OR IGNORE INTO user_balance (user_id, balance)
-                VALUES (?, 0)
-            """, (request['user_id'],))
-            
-            # Обновляем баланс (списываем средства)
-            await db.execute("""
-                UPDATE user_balance 
-                SET balance = balance + ?, updated_at = CURRENT_TIMESTAMP
-                WHERE user_id = ?
-            """, (-request['amount'], request['user_id']))
-            
-            # Добавляем запись в историю
-            await db.execute("""
-                INSERT INTO balance_history (user_id, amount, source, description)
-                VALUES (?, ?, ?, ?)
+                UPDATE balance_history
+                SET description = ?, source = ?
+                WHERE id = (
+                    SELECT bh.id FROM balance_history bh
+                    WHERE bh.user_id = ? 
+                      AND bh.amount = ? 
+                      AND bh.source = 'withdrawal_request'
+                      AND bh.created_at >= (
+                          SELECT datetime(created_at, '-1 minute') 
+                          FROM withdrawal_requests 
+                          WHERE id = ?
+                      )
+                      AND bh.created_at <= (
+                          SELECT datetime(created_at, '+1 minute') 
+                          FROM withdrawal_requests 
+                          WHERE id = ?
+                      )
+                    ORDER BY bh.created_at DESC LIMIT 1
+                )
             """, (
+                f"Вывод доната выполнен: {request['game_nickname']} ({request['server_name']})",
+                "withdrawal",
                 request['user_id'],
                 -request['amount'],
-                "withdrawal",
-                f"Вывод доната: {request['game_nickname']} ({request['server_name']})"
+                request_id,
+                request_id
+            ))
+            
+            await db.commit()
+            return True
+    
+    async def reject_withdrawal_request(self, request_id: int, rejected_by_user_id: int, 
+                                       rejection_reason: str) -> bool:
+        """Отклонить заявку на вывод (баланс остается списанным)"""
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            # Получаем информацию о заявке
+            cursor = await db.execute("""
+                SELECT * FROM withdrawal_requests WHERE id = ?
+            """, (request_id,))
+            request_row = await cursor.fetchone()
+            if not request_row:
+                return False
+            
+            request = dict(request_row)
+            
+            # Проверяем, что заявка еще в статусе pending
+            if request['status'] != 'pending':
+                return False
+            
+            # Обновляем статус заявки на rejected
+            # Используем WHERE с проверкой статуса для защиты от повторного отклонения
+            cursor = await db.execute("""
+                UPDATE withdrawal_requests
+                SET status = 'rejected',
+                    completed_at = datetime('now'),
+                    completed_by_user_id = ?,
+                    rejection_reason = ?
+                WHERE id = ? AND status = 'pending'
+            """, (rejected_by_user_id, rejection_reason, request_id))
+            
+            if cursor.rowcount == 0:
+                return False
+            
+            # Обновляем запись в истории баланса для ЭТОЙ конкретной заявки
+            # Используем более точный поиск по времени создания заявки
+            await db.execute("""
+                UPDATE balance_history
+                SET description = ?, source = ?
+                WHERE id = (
+                    SELECT bh.id FROM balance_history bh
+                    WHERE bh.user_id = ? 
+                      AND bh.amount = ? 
+                      AND bh.source = 'withdrawal_request'
+                      AND bh.created_at >= (
+                          SELECT datetime(created_at, '-1 minute') 
+                          FROM withdrawal_requests 
+                          WHERE id = ?
+                      )
+                      AND bh.created_at <= (
+                          SELECT datetime(created_at, '+1 minute') 
+                          FROM withdrawal_requests 
+                          WHERE id = ?
+                      )
+                    ORDER BY bh.created_at DESC LIMIT 1
+                )
+            """, (
+                f"Заявка на вывод отклонена: {request['game_nickname']} ({request['server_name']})",
+                "withdrawal_rejected",
+                request['user_id'],
+                -request['amount'],
+                request_id,
+                request_id
             ))
             
             await db.commit()
@@ -3789,32 +4075,59 @@ class Database:
                 # Пользователь уже был приглашен
                 return False
     
-    async def get_referral_statistics(self, user_id: Optional[int] = None) -> Dict:
-        """Получить статистику по рефералам"""
+    async def get_referral_statistics(self, user_id: Optional[int] = None, period: Optional[str] = None) -> Dict:
+        """Получить статистику по рефералам
+        
+        Args:
+            user_id: ID пользователя (если None - общая статистика)
+            period: Период фильтрации ('day', 'week', 'month') или None для всех данных
+        """
         async with aiosqlite.connect(self.db_path) as db:
             db.row_factory = aiosqlite.Row
+            
+            # Формируем условие WHERE для периода
+            period_condition = ""
+            period_params = []
+            
+            if period:
+                now = moscow_now()
+                if period == 'day':
+                    start_date = (now - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "AND datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+                elif period == 'week':
+                    start_date = (now - timedelta(days=7)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "AND datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+                elif period == 'month':
+                    start_date = (now - timedelta(days=30)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "AND datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+            
             if user_id:
                 # Статистика для конкретного пользователя
-                cursor = await db.execute("""
-                    SELECT COUNT(*) as total_referrals, SUM(reward_amount) as total_rewards
-                    FROM referrals
-                    WHERE referrer_id = ?
-                """, (user_id,))
+                cursor = await db.execute(f"""
+                    SELECT COUNT(*) as total_referrals, SUM(r.reward_amount) as total_rewards
+                    FROM referrals r
+                    WHERE r.referrer_id = ? {period_condition}
+                """, (user_id, *period_params))
                 row = await cursor.fetchone()
                 return {
-                    'total_referrals': row['total_referrals'] if row else 0,
-                    'total_rewards': row['total_rewards'] if row else 0
+                    'total_referrals': row['total_referrals'] if row and row['total_referrals'] else 0,
+                    'total_rewards': row['total_rewards'] if row and row['total_rewards'] else 0
                 }
             else:
                 # Общая статистика
-                cursor = await db.execute("""
-                    SELECT COUNT(*) as total_referrals, SUM(reward_amount) as total_rewards
-                    FROM referrals
-                """)
+                where_clause = f"WHERE 1=1 {period_condition}" if period_condition else ""
+                cursor = await db.execute(f"""
+                    SELECT COUNT(*) as total_referrals, SUM(r.reward_amount) as total_rewards
+                    FROM referrals r
+                    {where_clause}
+                """, tuple(period_params))
                 row = await cursor.fetchone()
                 return {
-                    'total_referrals': row['total_referrals'] if row else 0,
-                    'total_rewards': row['total_rewards'] if row else 0
+                    'total_referrals': row['total_referrals'] if row and row['total_referrals'] else 0,
+                    'total_rewards': row['total_rewards'] if row and row['total_rewards'] else 0
                 }
     
     async def get_user_referrals(self, user_id: int) -> List[Dict]:
@@ -3838,11 +4151,35 @@ class Database:
             rows = await cursor.fetchall()
             return [dict(row) for row in rows]
     
-    async def get_all_referrals(self) -> List[Dict]:
-        """Получить все рефералы для админки"""
+    async def get_all_referrals(self, period: Optional[str] = None) -> List[Dict]:
+        """Получить все рефералы для админки
+        
+        Args:
+            period: Период фильтрации ('day', 'week', 'month') или None для всех данных
+        """
         async with aiosqlite.connect(self.db_path) as db:
             db.row_factory = aiosqlite.Row
-            cursor = await db.execute("""
+            
+            # Формируем условие WHERE для периода
+            period_condition = ""
+            period_params = []
+            
+            if period:
+                now = moscow_now()
+                if period == 'day':
+                    start_date = (now - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "WHERE datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+                elif period == 'week':
+                    start_date = (now - timedelta(days=7)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "WHERE datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+                elif period == 'month':
+                    start_date = (now - timedelta(days=30)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "WHERE datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+            
+            cursor = await db.execute(f"""
                 SELECT 
                     r.id,
                     r.referrer_id,
@@ -3858,16 +4195,42 @@ class Database:
                 FROM referrals r
                 LEFT JOIN users_stats u1 ON r.referrer_id = u1.user_id
                 LEFT JOIN users_stats u2 ON r.referred_id = u2.user_id
+                {period_condition}
                 ORDER BY r.created_at DESC
-            """)
+            """, tuple(period_params))
             rows = await cursor.fetchall()
             return [dict(row) for row in rows]
     
-    async def get_top_referrers(self, limit: int = 10) -> List[Dict]:
-        """Получить топ реферов (кто пригласил больше всего людей)"""
+    async def get_top_referrers(self, limit: int = 10, period: Optional[str] = None) -> List[Dict]:
+        """Получить топ реферов (кто пригласил больше всего людей)
+        
+        Args:
+            limit: Количество записей в топе
+            period: Период фильтрации ('day', 'week', 'month') или None для всех данных
+        """
         async with aiosqlite.connect(self.db_path) as db:
             db.row_factory = aiosqlite.Row
-            cursor = await db.execute("""
+            
+            # Формируем условие WHERE для периода
+            period_condition = ""
+            period_params = []
+            
+            if period:
+                now = moscow_now()
+                if period == 'day':
+                    start_date = (now - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "WHERE datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+                elif period == 'week':
+                    start_date = (now - timedelta(days=7)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "WHERE datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+                elif period == 'month':
+                    start_date = (now - timedelta(days=30)).strftime('%Y-%m-%d %H:%M:%S')
+                    period_condition = "WHERE datetime(r.created_at) >= datetime(?)"
+                    period_params = [start_date]
+            
+            cursor = await db.execute(f"""
                 SELECT 
                     r.referrer_id,
                     COUNT(*) as referrals_count,
@@ -3877,10 +4240,11 @@ class Database:
                     u.last_name as referrer_last_name
                 FROM referrals r
                 LEFT JOIN users_stats u ON r.referrer_id = u.user_id
+                {period_condition}
                 GROUP BY r.referrer_id
                 ORDER BY referrals_count DESC, total_rewards DESC
                 LIMIT ?
-            """, (limit,))
+            """, (*period_params, limit))
             rows = await cursor.fetchall()
             return [dict(row) for row in rows]
     
@@ -4426,18 +4790,38 @@ class Database:
             
             return active_links[link_index]
     
-    async def add_verification_link(self, url: str, display_order: int = 0) -> int:
+    async def add_verification_link(self, url: str, display_order: int = 0, post_date: Optional[str] = None) -> int:
         """Добавить новую ссылку для проверки"""
         async with aiosqlite.connect(self.db_path) as db:
             cursor = await db.execute("""
-                INSERT INTO case_verification_links (url, display_order)
-                VALUES (?, ?)
-            """, (url, display_order))
+                INSERT INTO case_verification_links (url, display_order, post_date)
+                VALUES (?, ?, ?)
+            """, (url, display_order, post_date))
             await db.commit()
             return cursor.lastrowid
     
+    async def delete_expired_verification_links(self) -> int:
+        """Удалить ссылки, которые были добавлены более 48 часов назад от даты поста"""
+        async with aiosqlite.connect(self.db_path) as db:
+            from time_utils import moscow_now
+            
+            # Получаем текущее время в Москве в формате для SQLite
+            now_str = moscow_now().strftime('%Y-%m-%d %H:%M:%S')
+            
+            # Удаляем ссылки, у которых post_date + 48 часов прошло
+            # SQLite datetime() функция добавляет время к дате
+            cursor = await db.execute("""
+                DELETE FROM case_verification_links
+                WHERE post_date IS NOT NULL 
+                AND datetime(post_date, '+48 hours') <= datetime(?)
+            """, (now_str,))
+            
+            await db.commit()
+            return cursor.rowcount
+    
     async def update_verification_link(self, link_id: int, url: str = None, 
-                                      display_order: int = None, is_active: bool = None) -> bool:
+                                      display_order: int = None, is_active: bool = None,
+                                      post_date: str = None) -> bool:
         """Обновить ссылку для проверки"""
         async with aiosqlite.connect(self.db_path) as db:
             updates = []
@@ -4452,6 +4836,9 @@ class Database:
             if is_active is not None:
                 updates.append("is_active = ?")
                 params.append(is_active)
+            if post_date is not None:
+                updates.append("post_date = ?")
+                params.append(post_date)
             
             if not updates:
                 return False
@@ -4565,6 +4952,55 @@ class Database:
             """, (user_id, case_id))
             count = await cursor.fetchone()
             return count[0] > 0 if count else False
+    
+    async def get_active_session(self, user_id: int, case_id: int) -> Optional[Dict]:
+        """Получить активную (не проверенную) сессию пользователя для кейса"""
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            cursor = await db.execute("""
+                SELECT * FROM case_verification_sessions
+                WHERE user_id = ? AND case_id = ? 
+                AND is_verified = 0
+                ORDER BY started_at DESC
+                LIMIT 1
+            """, (user_id, case_id))
+            row = await cursor.fetchone()
+            return dict(row) if row else None
+    
+    async def check_session_time_since_creation(self, user_id: int, case_id: int, min_seconds: int = 5) -> tuple[bool, Optional[float]]:
+        """
+        Проверить, прошло ли минимум min_seconds секунд с момента создания активной сессии.
+        Возвращает (is_valid, seconds_passed) где is_valid - прошло ли достаточно времени,
+        seconds_passed - сколько секунд прошло (None если сессии нет)
+        """
+        async with aiosqlite.connect(self.db_path) as db:
+            # Ищем активную (не проверенную) сессию для пользователя и кейса
+            cursor = await db.execute("""
+                SELECT started_at FROM case_verification_sessions
+                WHERE user_id = ? AND case_id = ? 
+                AND is_verified = 0
+                ORDER BY started_at DESC
+                LIMIT 1
+            """, (user_id, case_id))
+            row = await cursor.fetchone()
+            
+            if not row:
+                # Нет активной сессии - можно открывать
+                return (True, None)
+            
+            # Парсим время создания сессии
+            started_at_str = row[0]
+            started_at = datetime.fromisoformat(started_at_str.replace('Z', '').replace('+00:00', ''))
+            if started_at.tzinfo is not None:
+                started_at = started_at.replace(tzinfo=None)
+            
+            # Вычисляем разницу во времени
+            now = moscow_now().replace(tzinfo=None)
+            seconds_passed = (now - started_at).total_seconds()
+            
+            # Проверяем, прошло ли достаточно времени
+            is_valid = seconds_passed >= min_seconds
+            return (is_valid, seconds_passed)
     
     async def get_verification_link_by_id(self, link_id: int) -> Optional[Dict]:
         """Получить ссылку по ID"""

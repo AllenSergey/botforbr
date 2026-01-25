@@ -1,6 +1,6 @@
 from __future__ import annotations
 from aiogram import Router, F
-from aiogram.types import Message, CallbackQuery, FSInputFile, InlineKeyboardMarkup, InlineKeyboardButton, InputMediaPhoto
+from aiogram.types import Message, CallbackQuery, FSInputFile, InlineKeyboardMarkup, InlineKeyboardButton, InputMediaPhoto, LabeledPrice, PreCheckoutQuery, SuccessfulPayment
 from aiogram.fsm.context import FSMContext
 from aiogram.filters import Command
 import logging
@@ -49,12 +49,14 @@ from keyboards import (
     get_broadcast_type_keyboard,
     get_broadcast_confirm_keyboard,
     get_broadcast_cancel_keyboard,
+    get_rotation_cancel_keyboard,
+    get_rotation_skip_date_keyboard,
     get_cases_menu_keyboard,
     get_cases_list_keyboard,
     get_case_open_keyboard,
     get_balance_keyboard
 )
-from states import BusinessStates, VehicleStates, SkinStates, CraftStates, ServerStates, BlackPassStates, CommandStates, ExpCalcStates, BroadcastStates, CaseStates, WithdrawalStates, PromocodeStates
+from states import BusinessStates, VehicleStates, SkinStates, CraftStates, ServerStates, BlackPassStates, CommandStates, ExpCalcStates, BroadcastStates, CaseStates, WithdrawalStates, PromocodeStates, RotationStates
 from database import db
 from user_stats import update_user_activity
 from black_russia_server import BlackRussiaServer
@@ -684,84 +686,6 @@ async def show_giveaways(message: Message):
         logger.error(f"Ошибка при получении розыгрышей: {e}", exc_info=True)
         await message.answer(
             "❌ Произошла ошибка при получении розыгрышей.",
-            reply_markup=get_main_menu_keyboard()
-        )
-
-
-@router.message(F.text == "📢 Купить рекламу")
-async def show_advertising(message: Message):
-    """Обработчик кнопки 'Купить рекламу'"""
-    logger.info(f"Пользователь {message.from_user.id} открыл страницу рекламы")
-    
-    # Обновляем статистику
-    await update_user_activity(
-        message.from_user.id,
-        message.from_user.username,
-        message.from_user.first_name,
-        message.from_user.last_name,
-        "advertising"
-    )
-    
-    try:
-        # Получаем информацию о рекламе из БД
-        advertising_info = await db.get_advertising_info()
-        
-        # Получаем количество пользователей из БД
-        total_users = await db.get_total_users()
-        
-        # Формируем текст сообщения
-        text = "📢 <b>Купить рекламу</b>\n\n"
-        text += "👋 Привет, хочешь купить рекламу у нас? - Отличное решение! 💪\n\n"
-        text += "Мы предоставляем рекламу в боте по доступным ценам! 🎯\n\n"
-        text += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        text += "💰 <b>Прайс-лист:</b>\n\n"
-        
-        # Рассылка в боте
-        broadcast_price = advertising_info.get('broadcast_price', '')
-        if broadcast_price:
-            text += f"📤 Рассылка в боте (количество пользователей - <b>{total_users}</b>) - <b>{broadcast_price}</b>\n\n"
-        else:
-            text += f"📤 Рассылка в боте (количество пользователей - <b>{total_users}</b>) - <i>уточняйте</i>\n\n"
-        
-        # Розыгрыш в боте
-        giveaway_price = advertising_info.get('giveaway_price', '')
-        if giveaway_price:
-            text += f"🎁 Розыгрыш в боте - <b>{giveaway_price}</b>\n\n"
-        else:
-            text += f"🎁 Розыгрыш в боте - <i>уточняйте</i>\n\n"
-        
-        # Пост в канале
-        channel_post_price = advertising_info.get('channel_post_price', '')
-        if channel_post_price:
-            text += f"📰 Пост в канале BLACK HELPER - <b>{channel_post_price}</b>\n\n"
-        else:
-            text += f"📰 Пост в канале BLACK HELPER - <i>уточняйте</i>\n\n"
-        
-        text += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        
-        # Контакт для связи
-        contact_info = advertising_info.get('contact_info', '')
-        if contact_info:
-            text += f"📞 Для связи пишите на этот контакт - <b>{contact_info}</b>\n\n"
-        else:
-            text += f"📞 Для связи пишите на этот контакт - <i>уточняйте</i>\n\n"
-        
-        text += "💼 Мы всегда открыты к сотрудничеству! 🚀"
-        
-        # Кнопка "Назад"
-        buttons = [[InlineKeyboardButton(
-            text="◀️ Назад в главное меню",
-            callback_data="back_to_main"
-        )]]
-        keyboard = InlineKeyboardMarkup(inline_keyboard=buttons)
-        
-        await message.answer(text, parse_mode="HTML", reply_markup=keyboard)
-        logger.info(f"Информация о рекламе отправлена пользователю {message.from_user.id}")
-        
-    except Exception as e:
-        logger.error(f"Ошибка при получении информации о рекламе: {e}", exc_info=True)
-        await message.answer(
-            "❌ Произошла ошибка при получении информации о рекламе.",
             reply_markup=get_main_menu_keyboard()
         )
 
@@ -2283,9 +2207,22 @@ async def back_to_main_from_vehicle_search(callback: CallbackQuery, state: FSMCo
 
 @router.callback_query(F.data == "vehicles_new")
 async def show_new_vehicles(callback: CallbackQuery, state: FSMContext):
-    """Показать список новых автомобилей"""
+    """Показать список новых автомобилей (первая страница)"""
+    await show_new_vehicles_page(callback, state, page=1)
+
+@router.callback_query(F.data.startswith("vehicles_new_page:"))
+async def show_new_vehicles_page_handler(callback: CallbackQuery, state: FSMContext):
+    """Обработчик пагинации новых автомобилей"""
     try:
-        logger.info(f"Пользователь {callback.from_user.id} запросил список новых автомобилей")
+        page = int(callback.data.split(":")[1])
+        await show_new_vehicles_page(callback, state, page)
+    except (ValueError, IndexError):
+        await callback.answer("Ошибка пагинации", show_alert=True)
+
+async def show_new_vehicles_page(callback: CallbackQuery, state: FSMContext, page: int = 1):
+    """Показать список новых автомобилей с пагинацией"""
+    try:
+        logger.info(f"Пользователь {callback.from_user.id} запросил список новых автомобилей, страница {page}")
         
         new_vehicles = await db.get_new_vehicles()
         
@@ -2299,20 +2236,45 @@ async def show_new_vehicles(callback: CallbackQuery, state: FSMContext):
             await callback.answer()
             return
         
+        # Пагинация
+        items_per_page = 15
+        total_items = len(new_vehicles)
+        total_pages = (total_items + items_per_page - 1) // items_per_page
+        page = max(1, min(page, total_pages))
+        
+        start_idx = (page - 1) * items_per_page
+        end_idx = start_idx + items_per_page
+        vehicles_page = new_vehicles[start_idx:end_idx]
+        
         text = f"🆕 <b>Новые автомобили</b>\n\n"
-        text += f"Найдено новых автомобилей: {len(new_vehicles)}\n\n"
+        text += f"Найдено: {total_items} | Страница {page}/{total_pages}\n\n"
         text += "Выберите автомобиль из списка:\n\n"
         
         buttons = []
-        for vehicle in new_vehicles[:20]:  # Максимум 20 результатов
+        for vehicle in vehicles_page:
             display_name = vehicle.get('market_name') or vehicle.get('name')
             buttons.append([InlineKeyboardButton(
                 text=display_name,
                 callback_data=f"vehicle:{vehicle['id']}"
             )])
         
+        # Кнопки пагинации
+        nav_buttons = []
+        if page > 1:
+            nav_buttons.append(InlineKeyboardButton(
+                text="◀️ Назад",
+                callback_data=f"vehicles_new_page:{page - 1}"
+            ))
+        if page < total_pages:
+            nav_buttons.append(InlineKeyboardButton(
+                text="Вперед ▶️",
+                callback_data=f"vehicles_new_page:{page + 1}"
+            ))
+        if nav_buttons:
+            buttons.append(nav_buttons)
+        
         buttons.append([InlineKeyboardButton(
-            text="◀️ Назад",
+            text="◀️ Назад к поиску",
             callback_data="back_to_vehicle_search"
         )])
         
@@ -2320,7 +2282,7 @@ async def show_new_vehicles(callback: CallbackQuery, state: FSMContext):
         
         await callback.message.edit_text(text, parse_mode="HTML", reply_markup=keyboard)
         await callback.answer()
-        logger.info(f"Список из {len(new_vehicles)} новых автомобилей отправлен пользователю {callback.from_user.id}")
+        logger.info(f"Список новых автомобилей (страница {page}/{total_pages}) отправлен пользователю {callback.from_user.id}")
     except Exception as e:
         logger.error(f"Ошибка при показе новых автомобилей: {e}", exc_info=True)
         await callback.answer("Произошла ошибка", show_alert=True)
@@ -2454,9 +2416,22 @@ async def search_skin(message: Message, state: FSMContext):
 
 @router.callback_query(F.data == "skins_new")
 async def show_new_skins(callback: CallbackQuery, state: FSMContext):
-    """Показать список новых скинов"""
+    """Показать список новых скинов (первая страница)"""
+    await show_new_skins_page(callback, state, page=1)
+
+@router.callback_query(F.data.startswith("skins_new_page:"))
+async def show_new_skins_page_handler(callback: CallbackQuery, state: FSMContext):
+    """Обработчик пагинации новых скинов"""
     try:
-        logger.info(f"Пользователь {callback.from_user.id} запросил список новых скинов")
+        page = int(callback.data.split(":")[1])
+        await show_new_skins_page(callback, state, page)
+    except (ValueError, IndexError):
+        await callback.answer("Ошибка пагинации", show_alert=True)
+
+async def show_new_skins_page(callback: CallbackQuery, state: FSMContext, page: int = 1):
+    """Показать список новых скинов с пагинацией"""
+    try:
+        logger.info(f"Пользователь {callback.from_user.id} запросил список новых скинов, страница {page}")
         
         new_skins = await db.get_new_skins()
         
@@ -2470,12 +2445,22 @@ async def show_new_skins(callback: CallbackQuery, state: FSMContext):
             await callback.answer()
             return
         
+        # Пагинация
+        items_per_page = 15
+        total_items = len(new_skins)
+        total_pages = (total_items + items_per_page - 1) // items_per_page
+        page = max(1, min(page, total_pages))
+        
+        start_idx = (page - 1) * items_per_page
+        end_idx = start_idx + items_per_page
+        skins_page = new_skins[start_idx:end_idx]
+        
         text = f"🆕 <b>Новые скины</b>\n\n"
-        text += f"Найдено новых скинов: {len(new_skins)}\n\n"
+        text += f"Найдено: {total_items} | Страница {page}/{total_pages}\n\n"
         text += "Выберите скин из списка:\n\n"
         
         buttons = []
-        for skin in new_skins[:20]:  # Максимум 20 результатов
+        for skin in skins_page:
             display_name = skin['name']
             display_name += f" (ID: {skin['internal_id']})"
             buttons.append([InlineKeyboardButton(
@@ -2483,8 +2468,23 @@ async def show_new_skins(callback: CallbackQuery, state: FSMContext):
                 callback_data=f"skin:{skin['internal_id']}"
             )])
         
+        # Кнопки пагинации
+        nav_buttons = []
+        if page > 1:
+            nav_buttons.append(InlineKeyboardButton(
+                text="◀️ Назад",
+                callback_data=f"skins_new_page:{page - 1}"
+            ))
+        if page < total_pages:
+            nav_buttons.append(InlineKeyboardButton(
+                text="Вперед ▶️",
+                callback_data=f"skins_new_page:{page + 1}"
+            ))
+        if nav_buttons:
+            buttons.append(nav_buttons)
+        
         buttons.append([InlineKeyboardButton(
-            text="◀️ Назад",
+            text="◀️ Назад к поиску",
             callback_data="back_to_skin_search"
         )])
         
@@ -2492,7 +2492,7 @@ async def show_new_skins(callback: CallbackQuery, state: FSMContext):
         
         await callback.message.edit_text(text, parse_mode="HTML", reply_markup=keyboard)
         await callback.answer()
-        logger.info(f"Список из {len(new_skins)} новых скинов отправлен пользователю {callback.from_user.id}")
+        logger.info(f"Список новых скинов (страница {page}/{total_pages}) отправлен пользователю {callback.from_user.id}")
     except Exception as e:
         logger.error(f"Ошибка при показе новых скинов: {e}", exc_info=True)
         await callback.answer("Произошла ошибка", show_alert=True)
@@ -2547,9 +2547,18 @@ def get_vehicle_image_path(image_name: str) -> Optional[str]:
     archive_name = image_name.replace('.png', '.zip').replace('.jpg', '.zip').replace('.jpeg', '.zip')
     archive_path = os.path.join('images', 'vehicles', archive_name)
     
+    # Если архив не найден с таким именем, пробуем варианты с префиксом img_
     if not os.path.exists(archive_path):
-        logger.warning(f"Архив не найден: {archive_path}")
-        return None
+        # Пробуем найти архив с префиксом img_
+        base_name = archive_name.replace('.zip', '')
+        img_archive_name = f"img_{base_name}.zip"
+        img_archive_path = os.path.join('images', 'vehicles', img_archive_name)
+        if os.path.exists(img_archive_path):
+            archive_path = img_archive_path
+            archive_name = img_archive_name
+        else:
+            logger.warning(f"Архив не найден: {archive_path} и {img_archive_path}")
+            return None
     
     # Создаем директории для распаковки и водяных знаков
     temp_dir = os.path.join('images', 'vehicles', '_temp')
@@ -2571,16 +2580,41 @@ def get_vehicle_image_path(image_name: str) -> Optional[str]:
         try:
             with zipfile.ZipFile(archive_path, 'r') as zip_ref:
                 # Ищем файл с нужным именем в архиве
+                found_file = None
                 for file_info in zip_ref.namelist():
+                    # Проверяем точное совпадение или совпадение по имени файла
                     if file_info == image_name or file_info.endswith('/' + image_name):
-                        zip_ref.extract(file_info, temp_dir)
-                        # Переименовываем, если нужно
-                        extracted_file = os.path.join(temp_dir, file_info)
+                        found_file = file_info
+                        break
+                    # Также проверяем варианты без расширения или с другими расширениями
+                    file_base = os.path.splitext(os.path.basename(file_info))[0]
+                    image_base = os.path.splitext(image_name)[0]
+                    if file_base == image_base or file_base == image_base.replace('img_', ''):
+                        found_file = file_info
+                        break
+                
+                if found_file:
+                    zip_ref.extract(found_file, temp_dir)
+                    # Переименовываем, если нужно
+                    extracted_file = os.path.join(temp_dir, found_file)
+                    if extracted_file != extracted_path:
+                        if os.path.exists(extracted_path):
+                            os.remove(extracted_path)
+                        os.rename(extracted_file, extracted_path)
+                else:
+                    # Если не нашли точное совпадение, берем первый файл изображения из архива
+                    image_files = [f for f in zip_ref.namelist() if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+                    if image_files:
+                        found_file = image_files[0]
+                        zip_ref.extract(found_file, temp_dir)
+                        extracted_file = os.path.join(temp_dir, found_file)
                         if extracted_file != extracted_path:
                             if os.path.exists(extracted_path):
                                 os.remove(extracted_path)
                             os.rename(extracted_file, extracted_path)
-                        break
+                    else:
+                        logger.warning(f"Не найдено изображений в архиве {archive_path}")
+                        return None
         except Exception as e:
             logger.error(f"Ошибка при распаковке архива {archive_path}: {e}", exc_info=True)
             return None
@@ -4683,16 +4717,52 @@ async def send_broadcast(callback: CallbackQuery, state: FSMContext):
             parse_mode="HTML"
         )
         
-        # Отправляем рассылку в фоне
-        sent_count = 0
-        failed_count = 0
+        # Запускаем отправку рассылки в фоновой задаче
+        # Важно: используем asyncio.create_task() который автоматически привязывает задачу к текущему event loop
+        try:
+            task = asyncio.create_task(send_broadcast_task(bot, broadcast_id, users, data))
+            logger.info(f"Фоновая задача для рассылки {broadcast_id} создана: {task}, получателей: {total_users}")
+            logger.info(f"Задача выполняется: {not task.done()}")
+        except Exception as task_error:
+            logger.error(f"Ошибка при создании фоновой задачи для рассылки {broadcast_id}: {task_error}", exc_info=True)
+            # Если не удалось создать задачу, пробуем запустить напрямую (но это заблокирует обработчик)
+            logger.warning(f"Попытка запустить рассылку {broadcast_id} напрямую (может заблокировать бота)")
+            asyncio.ensure_future(send_broadcast_task(bot, broadcast_id, users, data))
         
-        for user in users:
+        await callback.answer("Рассылка запущена в фоне")
+        await state.clear()
+        logger.info(f"Рассылка {broadcast_id} запущена админом {callback.from_user.id}, получателей: {total_users}")
+        
+    except Exception as e:
+        logger.error(f"Ошибка при запуске рассылки: {e}", exc_info=True)
+        await callback.answer("Произошла ошибка при запуске рассылки", show_alert=True)
+        await state.clear()
+
+
+async def send_broadcast_task(bot, broadcast_id: int, users: List[Dict], data: Dict):
+    """Фоновая задача для отправки рассылки"""
+    logger.info(f"=== НАЧАЛО ОТПРАВКИ РАССЫЛКИ {broadcast_id} ===")
+    logger.info(f"Пользователей для отправки: {len(users)}")
+    logger.info(f"Данные рассылки: message_text={bool(data.get('message_text'))}, image={bool(data.get('image_file_id'))}, forward={bool(data.get('forward_message') or (data.get('forwarded_from_chat_id') and data.get('forwarded_from_message_id')))}")
+    
+    sent_count = 0
+    failed_count = 0
+    
+    try:
+        logger.info(f"Рассылка {broadcast_id}: начало цикла отправки для {len(users)} пользователей")
+        for idx, user in enumerate(users, 1):
             try:
-                if data.get('forward_message'):
+                # Проверяем, нужно ли пересылать сообщение
+                if data.get('forwarded_from_chat_id') and data.get('forwarded_from_message_id'):
                     # Пересылаем сообщение
+                    await bot.forward_message(
+                        chat_id=user['user_id'],
+                        from_chat_id=data['forwarded_from_chat_id'],
+                        message_id=data['forwarded_from_message_id']
+                    )
+                elif data.get('forward_message'):
+                    # Пересылаем сообщение (старый способ)
                     forward_msg = data['forward_message']
-                    # Используем chat.id текущего сообщения и message_id для пересылки
                     await bot.forward_message(
                         chat_id=user['user_id'],
                         from_chat_id=forward_msg.chat.id if forward_msg.chat else forward_msg.from_user.id,
@@ -4736,6 +4806,14 @@ async def send_broadcast(callback: CallbackQuery, state: FSMContext):
                 await db.add_broadcast_status(broadcast_id, user['user_id'], 'sent')
                 sent_count += 1
                 
+                # Логируем прогресс каждые 100 сообщений
+                if sent_count % 100 == 0:
+                    logger.info(f"Рассылка {broadcast_id}: отправлено {sent_count}/{len(users)}")
+                
+                # Добавляем небольшую задержку, чтобы не превышать лимиты Telegram API
+                if sent_count % 30 == 0:  # Каждые 30 сообщений
+                    await asyncio.sleep(1)
+                
             except Exception as e:
                 logger.error(f"Ошибка при отправке рассылки пользователю {user['user_id']}: {e}")
                 await db.add_broadcast_status(broadcast_id, user['user_id'], 'failed', str(e))
@@ -4749,21 +4827,17 @@ async def send_broadcast(callback: CallbackQuery, state: FSMContext):
             failed_users=failed_count
         )
         
-        await callback.message.answer(
-            f"✅ <b>Рассылка завершена</b>\n\n"
-            f"✅ Отправлено: {sent_count}\n"
-            f"❌ Ошибок: {failed_count}\n"
-            f"👥 Всего: {total_users}",
-            parse_mode="HTML"
-        )
-        
-        await state.clear()
-        logger.info(f"Рассылка {broadcast_id} завершена админом {callback.from_user.id}")
+        logger.info(f"Рассылка {broadcast_id} завершена. Отправлено: {sent_count}, Ошибок: {failed_count}")
         
     except Exception as e:
-        logger.error(f"Ошибка при отправке рассылки: {e}", exc_info=True)
-        await callback.answer("Произошла ошибка при отправке рассылки", show_alert=True)
-        await state.clear()
+        logger.error(f"Критическая ошибка при отправке рассылки {broadcast_id}: {e}", exc_info=True)
+        import traceback
+        logger.error(f"Трассировка ошибки: {traceback.format_exc()}")
+        # Обновляем статус на failed, если произошла критическая ошибка
+        try:
+            await db.update_broadcast_status(broadcast_id, 'failed')
+        except Exception as update_error:
+            logger.error(f"Ошибка при обновлении статуса рассылки: {update_error}")
 
 
 @router.callback_query(F.data == "cancel_broadcast")
@@ -4786,6 +4860,221 @@ async def cancel_broadcast(callback: CallbackQuery, state: FSMContext):
         await callback.answer("Рассылка отменена")
     except Exception as e:
         logger.error(f"Ошибка при отмене рассылки: {e}", exc_info=True)
+        await callback.answer("Произошла ошибка", show_alert=True)
+
+
+# Обработчики для ротации ссылок (только для админов)
+@router.callback_query(F.data == "misc_rotation")
+async def start_rotation(callback: CallbackQuery, state: FSMContext):
+    """Начать добавление ссылки для ротации"""
+    # Проверка прав доступа
+    if not is_admin(callback.from_user.id):
+        await callback.answer("❌ У вас нет прав доступа", show_alert=True)
+        return
+    
+    logger.info(f"Админ {callback.from_user.id} начал добавление ссылки ротации")
+    
+    try:
+        await state.set_state(RotationStates.waiting_for_url)
+        await callback.message.edit_text(
+            "🔄 <b>Добавление ссылки для ротации</b>\n\n"
+            "Введите URL ссылки, которую нужно добавить в ротацию:\n\n"
+            "Пример: https://ya.cc/t/wT_6XdS_8Zb7R4/",
+            parse_mode="HTML",
+            reply_markup=get_rotation_cancel_keyboard()
+        )
+        await callback.answer()
+    except Exception as e:
+        logger.error(f"Ошибка при запуске добавления ссылки ротации: {e}", exc_info=True)
+        await callback.answer("Произошла ошибка", show_alert=True)
+
+
+@router.message(RotationStates.waiting_for_url)
+async def process_rotation_url(message: Message, state: FSMContext):
+    """Обработка ввода URL ссылки"""
+    if not is_admin(message.from_user.id):
+        await message.answer("❌ У вас нет прав доступа")
+        await state.clear()
+        return
+    
+    try:
+        url = message.text.strip()
+        
+        # Простая проверка URL
+        if not url.startswith(('http://', 'https://')):
+            await message.answer(
+                "❌ Неверный формат URL. Ссылка должна начинаться с http:// или https://\n\n"
+                "Попробуйте еще раз:",
+                reply_markup=get_rotation_cancel_keyboard()
+            )
+            return
+        
+        await state.update_data(url=url)
+        await state.set_state(RotationStates.waiting_for_order)
+        
+        await message.answer(
+            "✅ URL сохранен.\n\n"
+            "Теперь введите порядок отображения (число, по умолчанию 0):\n\n"
+            "Ссылки с меньшим порядком отображаются первыми.",
+            reply_markup=get_rotation_cancel_keyboard()
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при обработке URL ссылки ротации: {e}", exc_info=True)
+        await message.answer("Произошла ошибка", reply_markup=get_rotation_cancel_keyboard())
+
+
+@router.message(RotationStates.waiting_for_order)
+async def process_rotation_order(message: Message, state: FSMContext):
+    """Обработка ввода порядка отображения"""
+    if not is_admin(message.from_user.id):
+        await message.answer("❌ У вас нет прав доступа")
+        await state.clear()
+        return
+    
+    try:
+        try:
+            display_order = int(message.text.strip())
+        except ValueError:
+            await message.answer(
+                "❌ Неверный формат. Введите число (например: 0, 1, 2):",
+                reply_markup=get_rotation_cancel_keyboard()
+            )
+            return
+        
+        await state.update_data(display_order=display_order)
+        await state.set_state(RotationStates.waiting_for_post_date)
+        
+        await message.answer(
+            "✅ Порядок сохранен.\n\n"
+            "Теперь введите дату поста (опционально):\n\n"
+            "Формат: YYYY-MM-DD HH:MM (например: 2026-01-19 09:34)\n"
+            "Или нажмите кнопку ниже, чтобы пропустить:",
+            reply_markup=get_rotation_skip_date_keyboard()
+        )
+    except Exception as e:
+        logger.error(f"Ошибка при обработке порядка ссылки ротации: {e}", exc_info=True)
+        await message.answer("Произошла ошибка", reply_markup=get_rotation_cancel_keyboard())
+
+
+@router.callback_query(F.data == "rotation_skip_date")
+async def skip_rotation_post_date(callback: CallbackQuery, state: FSMContext):
+    """Пропустить ввод даты поста"""
+    if not is_admin(callback.from_user.id):
+        await callback.answer("❌ У вас нет прав доступа", show_alert=True)
+        return
+    
+    try:
+        data = await state.get_data()
+        url = data.get('url')
+        display_order = data.get('display_order', 0)
+        
+        # Добавляем ссылку в базу
+        link_id = await db.add_verification_link(url, display_order, post_date=None)
+        
+        await callback.message.edit_text(
+            f"✅ <b>Ссылка добавлена в ротацию</b>\n\n"
+            f"🔗 URL: {url}\n"
+            f"📊 Порядок: {display_order}\n"
+            f"📅 Дата поста: не указана\n\n"
+            f"ID ссылки: {link_id}\n\n"
+            f"Ссылка будет отображаться в админ-панели и использоваться в ротации.",
+            parse_mode="HTML"
+        )
+        await callback.answer("Ссылка добавлена")
+        await state.clear()
+        logger.info(f"Админ {callback.from_user.id} добавил ссылку ротации: {url}, порядок: {display_order}")
+    except Exception as e:
+        logger.error(f"Ошибка при добавлении ссылки ротации: {e}", exc_info=True)
+        await callback.answer("Произошла ошибка при добавлении ссылки", show_alert=True)
+        await state.clear()
+
+
+@router.message(RotationStates.waiting_for_post_date)
+async def process_rotation_post_date(message: Message, state: FSMContext):
+    """Обработка ввода даты поста"""
+    if not is_admin(message.from_user.id):
+        await message.answer("❌ У вас нет прав доступа")
+        await state.clear()
+        return
+    
+    try:
+        post_date_str = message.text.strip()
+        
+        # Пробуем разные форматы даты
+        from datetime import datetime
+        formats = [
+            '%Y-%m-%d %H:%M:%S',
+            '%Y-%m-%d %H:%M',
+            '%Y-%m-%dT%H:%M:%S',
+            '%Y-%m-%dT%H:%M',
+            '%Y-%m-%d',
+        ]
+        
+        post_date = None
+        for fmt in formats:
+            try:
+                post_date = datetime.strptime(post_date_str, fmt)
+                break
+            except ValueError:
+                continue
+        
+        if post_date is None:
+            await message.answer(
+                "❌ Неверный формат даты. Используйте формат: YYYY-MM-DD HH:MM\n\n"
+                "Примеры:\n"
+                "• 2026-01-19 09:34\n"
+                "• 2026-01-19T09:34\n"
+                "• 2026-01-19\n\n"
+                "Или нажмите кнопку ниже, чтобы пропустить:",
+                reply_markup=get_rotation_skip_date_keyboard()
+            )
+            return
+        
+        # Форматируем дату для базы данных
+        post_date_formatted = post_date.strftime('%Y-%m-%d %H:%M:%S')
+        
+        data = await state.get_data()
+        url = data.get('url')
+        display_order = data.get('display_order', 0)
+        
+        # Добавляем ссылку в базу
+        link_id = await db.add_verification_link(url, display_order, post_date=post_date_formatted)
+        
+        await message.answer(
+            f"✅ <b>Ссылка добавлена в ротацию</b>\n\n"
+            f"🔗 URL: {url}\n"
+            f"📊 Порядок: {display_order}\n"
+            f"📅 Дата поста: {post_date_formatted}\n\n"
+            f"ID ссылки: {link_id}\n\n"
+            f"Ссылка будет отображаться в админ-панели и использоваться в ротации.",
+            parse_mode="HTML"
+        )
+        await state.clear()
+        logger.info(f"Админ {message.from_user.id} добавил ссылку ротации: {url}, порядок: {display_order}, дата: {post_date_formatted}")
+    except Exception as e:
+        logger.error(f"Ошибка при обработке даты поста ссылки ротации: {e}", exc_info=True)
+        await message.answer("Произошла ошибка", reply_markup=get_rotation_cancel_keyboard())
+
+
+@router.callback_query(F.data == "cancel_rotation")
+async def cancel_rotation(callback: CallbackQuery, state: FSMContext):
+    """Отмена добавления ссылки ротации"""
+    if not is_admin(callback.from_user.id):
+        await callback.answer("❌ У вас нет прав доступа", show_alert=True)
+        return
+    
+    try:
+        await state.clear()
+        is_admin_flag = callback.from_user.id in ADMIN_IDS
+        await callback.message.edit_text(
+            "🔧 <b>Разное</b>\n\n"
+            "Выберите нужную функцию:",
+            parse_mode="HTML",
+            reply_markup=get_misc_menu_keyboard(is_admin=is_admin_flag)
+        )
+        await callback.answer("Добавление ссылки отменено")
+    except Exception as e:
+        logger.error(f"Ошибка при отмене добавления ссылки ротации: {e}", exc_info=True)
         await callback.answer("Произошла ошибка", show_alert=True)
 
 
@@ -4960,15 +5249,30 @@ async def show_case_info(callback: CallbackQuery):
                     logger.error(f"Ошибка при вычислении времени: {e}, next_open_time={next_open_time}")
                     status_text = "⏰ Вы уже открывали этот кейс"
         
-        # Добавляем информацию о бесплатных прокрутках
-        if free_spins > 0:
-            status_text += f"\n\n🎁 У вас есть {free_spins} бесплатная прокрутка!"
+        # Проверяем, является ли кейс Stars кейсом
+        is_stars_case = case.get('is_stars_case', False)
+        stars_price = case.get('stars_price', 0)
+        
+        # Для Stars кейсов не проверяем ограничения по времени
+        if is_stars_case:
+            status_text = f"⭐ Кейс за Telegram Stars\n💰 Цена: <b>{stars_price} Stars</b>"
+        else:
+            # Добавляем информацию о бесплатных прокрутках только для обычных кейсов
+            if free_spins > 0:
+                status_text += f"\n\n🎁 У вас есть {free_spins} бесплатная прокрутка!"
         
         # Формируем текст с информацией о призах
-        prizes_text = "\n".join([
-            f"• {prize['prize_name']} - {prize['donate_amount']} доната (шанс: {prize['drop_chance']}%)"
-            for prize in prizes
-        ])
+        # Для Stars кейсов не показываем проценты
+        if is_stars_case:
+            prizes_text = "\n".join([
+                f"• {prize['prize_name']} - {prize['donate_amount']} доната"
+                for prize in prizes
+            ])
+        else:
+            prizes_text = "\n".join([
+                f"• {prize['prize_name']} - {prize['donate_amount']} доната (шанс: {prize['drop_chance']}%)"
+                for prize in prizes
+            ])
         
         text = (
             f"📦 <b>{case['name']}</b>\n\n"
@@ -4980,11 +5284,62 @@ async def show_case_info(callback: CallbackQuery):
         await callback.message.edit_text(
             text,
             parse_mode="HTML",
-            reply_markup=get_case_open_keyboard(case_id, can_open, free_spins)
+            reply_markup=get_case_open_keyboard(case_id, can_open, free_spins, is_stars_case, stars_price)
         )
         await callback.answer()
     except Exception as e:
         logger.error(f"Ошибка при показе информации о кейсе: {e}", exc_info=True)
+        await callback.answer("Произошла ошибка", show_alert=True)
+
+
+@router.callback_query(F.data.startswith("case_boost_chances:"))
+async def show_boost_chances(callback: CallbackQuery):
+    """Показать информацию о повышении шансов"""
+    try:
+        parts = callback.data.split(":")
+        case_id = int(parts[1]) if len(parts) > 1 and parts[1] != "0" else None
+        user_id = callback.from_user.id
+        
+        logger.info(f"Пользователь {user_id} запросил информацию о повышении шансов")
+        
+        # Красивый текст с эмодзи
+        text = (
+            "✨ <b>Повысь свои шансы!</b> ✨\n\n"
+            "🎯 Чтобы повысить шансы на выпадение более крутого доната, "
+            "просто отправляй посты в предложку моих каналов:\n\n"
+            "🌾 <a href=\"https://t.me/blackfarmi\">Фарми и Хвастайся - BLACK RUSSIA</a>\n"
+            "💰 <a href=\"https://t.me/br_perekup\">ПЕРЕКУП на БЛЕК РАША - BLACK RUSSIA</a>\n"
+            "👕 <a href=\"https://t.me/set_blackrussia\">ЗАЦЕНИ СЕТ на БЛЕК РАША - BLACK RUSSIA</a>\n\n"
+            "💡 Также просмотр постов, реакции и комментарии очень сильно бустят твои шансы "
+            "на получение <b>100 BC</b> в кейсе!\n\n"
+            "🚀 Это новая система и она реально работает! Дерзай, жду твой пост!"
+        )
+        
+        from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+        from keyboards import get_cases_list_keyboard
+        
+        # Если вызвано из списка кейсов (case_id=0 или None), возвращаемся к списку
+        if case_id is None or case_id == 0:
+            # Получаем список кейсов для кнопки "Назад"
+            cases = await db.get_all_cases(active_only=True)
+            keyboard = InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text="◀️ Назад к кейсам", callback_data="back_to_cases_list")]
+            ])
+        else:
+            # Если вызвано из конкретного кейса, возвращаемся к нему
+            keyboard = InlineKeyboardMarkup(inline_keyboard=[
+                [InlineKeyboardButton(text="◀️ Назад к кейсу", callback_data=f"case_open:{case_id}")]
+            ])
+        
+        await callback.message.edit_text(
+            text,
+            parse_mode="HTML",
+            reply_markup=keyboard,
+            disable_web_page_preview=False
+        )
+        await callback.answer()
+    except Exception as e:
+        logger.error(f"Ошибка при показе информации о повышении шансов: {e}", exc_info=True)
         await callback.answer("Произошла ошибка", show_alert=True)
 
 
@@ -4994,6 +5349,17 @@ async def open_case(callback: CallbackQuery):
     try:
         case_id = int(callback.data.split(":")[1])
         user_id = callback.from_user.id
+        
+        # Получаем информацию о кейсе
+        case = await db.get_case(case_id)
+        if not case:
+            await callback.answer("Кейс не найден", show_alert=True)
+            return
+        
+        # Проверяем, является ли кейс Stars кейсом
+        if case.get('is_stars_case'):
+            await callback.answer("Этот кейс можно открыть только за Telegram Stars. Используйте кнопку оплаты.", show_alert=True)
+            return
         
         # Проверяем, может ли пользователь открыть кейс
         can_open = await db.can_user_open_case(user_id, case_id)
@@ -5007,14 +5373,42 @@ async def open_case(callback: CallbackQuery):
             # Проверяем, есть ли у пользователя валидная проверка
             has_verification = await db.has_valid_verification(user_id, case_id)
             if not has_verification:
-                # Получаем текущую ссылку
-                current_link = await db.get_current_verification_link()
-                if not current_link:
-                    await callback.answer("Система проверки включена, но ссылки не настроены. Обратитесь к администратору.", show_alert=True)
-                    return
+                # Проверяем, есть ли уже активная сессия
+                active_session = await db.get_active_session(user_id, case_id)
                 
-                # Создаем сессию проверки
-                session_token = await db.create_verification_session(user_id, case_id, current_link['id'])
+                if active_session:
+                    # Есть активная сессия - проверяем время
+                    is_valid_time, seconds_passed = await db.check_session_time_since_creation(user_id, case_id, min_seconds=5)
+                    
+                    if not is_valid_time:
+                        # Прошло меньше 5 секунд
+                        remaining_seconds = int(5 - seconds_passed) + 1
+                        await callback.answer(
+                            f"⏳ Пожалуйста, сначала посмотрите рекламу. Подождите еще {remaining_seconds} секунд перед открытием кейса.",
+                            show_alert=True
+                        )
+                        return
+                    
+                    # Прошло достаточно времени - используем существующую сессию
+                    session_token = active_session['session_token']
+                    current_link = await db.get_verification_link_by_id(active_session['link_id'])
+                    
+                    # Если ссылка была удалена, получаем текущую ссылку
+                    if not current_link:
+                        current_link = await db.get_current_verification_link()
+                        if not current_link:
+                            await callback.answer("Система проверки включена, но ссылки не настроены. Обратитесь к администратору.", show_alert=True)
+                            return
+                else:
+                    # Нет активной сессии - создаем новую
+                    # Получаем текущую ссылку
+                    current_link = await db.get_current_verification_link()
+                    if not current_link:
+                        await callback.answer("Система проверки включена, но ссылки не настроены. Обратитесь к администратору.", show_alert=True)
+                        return
+                    
+                    # Создаем сессию проверки
+                    session_token = await db.create_verification_session(user_id, case_id, current_link['id'])
                 
                 # Записываем клик
                 await db.record_link_click(current_link['id'])
@@ -5043,12 +5437,6 @@ async def open_case(callback: CallbackQuery):
                 )
                 await callback.answer("Сначала необходимо пройти проверку", show_alert=True)
                 return
-        
-        # Получаем информацию о кейсе
-        case = await db.get_case(case_id)
-        if not case:
-            await callback.answer("Кейс не найден", show_alert=True)
-            return
         
         # Анимация открытия кейса
         animation_messages = [
@@ -5131,6 +5519,18 @@ async def check_case_verification(callback: CallbackQuery):
         case_id = int(parts[2])
         user_id = callback.from_user.id
         
+        # Проверяем, прошло ли минимум 5 секунд с момента создания сессии
+        is_valid_time, seconds_passed = await db.check_session_time_since_creation(user_id, case_id, min_seconds=5)
+        
+        if seconds_passed is not None and not is_valid_time:
+            # Прошло меньше 5 секунд
+            remaining_seconds = int(5 - seconds_passed) + 1
+            await callback.answer(
+                f"⏳ Пожалуйста, сначала посмотрите рекламу. Подождите еще {remaining_seconds} секунд перед проверкой.",
+                show_alert=True
+            )
+            return
+        
         # Проверяем сессию
         verified = await db.verify_session(session_token, user_id)
         
@@ -5210,10 +5610,20 @@ async def check_case_verification(callback: CallbackQuery):
                 )
             
             from keyboards import get_case_open_keyboard
+            # Получаем информацию о кейсе для клавиатуры
+            is_stars_case = case.get('is_stars_case', False)
+            stars_price = case.get('stars_price', 0)
+            
             await msg.edit_text(
                 text,
                 parse_mode="HTML",
-                reply_markup=get_case_open_keyboard(case_id, False, await db.get_free_case_spins(user_id, case_id))
+                reply_markup=get_case_open_keyboard(
+                    case_id, 
+                    False, 
+                    await db.get_free_case_spins(user_id, case_id),
+                    is_stars_case,
+                    stars_price
+                )
             )
             await callback.answer("🎉 Кейс открыт!")
             
@@ -5315,10 +5725,20 @@ async def open_case_with_free_spin(callback: CallbackQuery):
         if remaining_spins > 0:
             text += f"\n\n🎁 Осталось бесплатных прокруток: <b>{remaining_spins}</b>"
         
+        # Получаем информацию о кейсе для клавиатуры
+        is_stars_case = case.get('is_stars_case', False)
+        stars_price = case.get('stars_price', 0)
+        
         await msg.edit_text(
             text,
             parse_mode="HTML",
-            reply_markup=get_case_open_keyboard(case_id, await db.can_user_open_case(user_id, case_id), remaining_spins)
+            reply_markup=get_case_open_keyboard(
+                case_id, 
+                await db.can_user_open_case(user_id, case_id), 
+                remaining_spins,
+                is_stars_case,
+                stars_price
+            )
         )
         await callback.answer("🎉 Кейс открыт за промо!")
         
@@ -5326,6 +5746,211 @@ async def open_case_with_free_spin(callback: CallbackQuery):
     except Exception as e:
         logger.error(f"Ошибка при открытии кейса за промо: {e}", exc_info=True)
         await callback.answer("Произошла ошибка при открытии кейса", show_alert=True)
+
+
+@router.callback_query(F.data.startswith("case_stars_request:"))
+async def request_stars_case_payment(callback: CallbackQuery):
+    """Запросить оплату Stars кейса"""
+    try:
+        case_id = int(callback.data.split(":")[1])
+        user_id = callback.from_user.id
+        
+        # Получаем информацию о кейсе
+        case = await db.get_case(case_id)
+        if not case:
+            await callback.answer("Кейс не найден", show_alert=True)
+            return
+        
+        # Проверяем, что это Stars кейс
+        if not case.get('is_stars_case'):
+            await callback.answer("Этот кейс не является Stars кейсом", show_alert=True)
+            return
+        
+        stars_price = case.get('stars_price', 0)
+        if stars_price <= 0:
+            await callback.answer("Цена Stars кейса не установлена", show_alert=True)
+            return
+        
+        # Отправляем инвойс для оплаты Stars
+        prices = [LabeledPrice(label=f"Открытие кейса: {case['name']}", amount=stars_price)]
+        
+        # Для Telegram Stars нужна клавиатура с кнопкой оплаты (pay=True)
+        # или можно не передавать reply_markup вообще - Telegram добавит кнопку автоматически
+        payment_keyboard = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text=f"⭐ Оплатить {stars_price} Stars", pay=True)],
+            [InlineKeyboardButton(text="◀️ Назад", callback_data=f"case_open:{case_id}")]
+        ])
+        
+        await callback.bot.send_invoice(
+            chat_id=user_id,
+            title=f"Открытие кейса: {case['name']}",
+            description=case.get('description', '') or f"Открыть кейс {case['name']} за {stars_price} Stars",
+            payload=f"case_stars:{case_id}:{user_id}",
+            provider_token="",  # Пустая строка для Telegram Stars
+            currency="XTR",  # XTR - валюта Telegram Stars
+            prices=prices,
+            reply_markup=payment_keyboard
+        )
+        
+        await callback.answer()
+        logger.info(f"Пользователь {user_id} запросил оплату Stars кейса {case_id}")
+    except Exception as e:
+        logger.error(f"Ошибка при запросе оплаты Stars кейса: {e}", exc_info=True)
+        await callback.answer("Произошла ошибка при запросе оплаты", show_alert=True)
+
+
+@router.pre_checkout_query()
+async def process_pre_checkout_query(pre_checkout_query: PreCheckoutQuery):
+    """Обработка pre-checkout запроса для Stars кейсов"""
+    try:
+        payload = pre_checkout_query.invoice_payload
+        
+        # Проверяем, что это запрос для Stars кейса
+        if payload.startswith("case_stars:"):
+            parts = payload.split(":")
+            if len(parts) >= 3:
+                case_id = int(parts[1])
+                user_id = int(parts[2])
+                
+                # Проверяем, что пользователь совпадает
+                if pre_checkout_query.from_user.id != user_id:
+                    await pre_checkout_query.answer(ok=False, error_message="Ошибка авторизации")
+                    return
+                
+                # Получаем информацию о кейсе
+                case = await db.get_case(case_id)
+                if not case or not case.get('is_stars_case'):
+                    await pre_checkout_query.answer(ok=False, error_message="Кейс не найден или недоступен")
+                    return
+                
+                # Подтверждаем платеж
+                await pre_checkout_query.answer(ok=True)
+                logger.info(f"Pre-checkout подтвержден для Stars кейса {case_id}, пользователь {user_id}")
+                return
+        
+        # Для других типов платежей подтверждаем по умолчанию
+        await pre_checkout_query.answer(ok=True)
+    except Exception as e:
+        logger.error(f"Ошибка при обработке pre-checkout запроса: {e}", exc_info=True)
+        await pre_checkout_query.answer(ok=False, error_message="Произошла ошибка при обработке платежа")
+
+
+@router.message(F.successful_payment)
+async def process_stars_case_payment(message: Message):
+    """Обработка успешного платежа Stars кейса"""
+    try:
+        payment: SuccessfulPayment = message.successful_payment
+        payload = payment.invoice_payload
+        user_id = message.from_user.id
+        
+        # Проверяем, что это платеж за Stars кейс
+        if not payload.startswith("case_stars:"):
+            # Это не наш платеж, игнорируем
+            return
+        
+        parts = payload.split(":")
+        if len(parts) < 3:
+            logger.error(f"Неверный формат payload для Stars кейса: {payload}")
+            return
+        
+        case_id = int(parts[1])
+        expected_user_id = int(parts[2])
+        
+        # Проверяем, что пользователь совпадает
+        if user_id != expected_user_id:
+            logger.error(f"Несоответствие user_id в платеже: ожидалось {expected_user_id}, получено {user_id}")
+            return
+        
+        # Получаем информацию о кейсе
+        case = await db.get_case(case_id)
+        if not case:
+            await message.answer("❌ Кейс не найден. Обратитесь к администратору.")
+            logger.error(f"Кейс {case_id} не найден после успешного платежа")
+            return
+        
+        if not case.get('is_stars_case'):
+            await message.answer("❌ Ошибка: кейс не является Stars кейсом.")
+            logger.error(f"Кейс {case_id} не является Stars кейсом после успешного платежа")
+            return
+        
+        # Проверяем, что сумма платежа соответствует цене кейса
+        stars_price = case.get('stars_price', 0)
+        if payment.total_amount != stars_price:
+            logger.warning(f"Несоответствие суммы платежа: ожидалось {stars_price}, получено {payment.total_amount}")
+        
+        # Анимация открытия кейса
+        animation_messages = [
+            "🎁 Открываем кейс за Stars...",
+            "✨ Ищем приз...",
+            "🎰 Крутим барабан...",
+            "🎯 Определяем награду...",
+            "🎉 Почти готово..."
+        ]
+        
+        # Отправляем анимацию
+        msg = await message.answer(
+            f"📦 <b>{case['name']}</b>\n\n{animation_messages[0]}",
+            parse_mode="HTML"
+        )
+        
+        for anim_text in animation_messages[1:]:
+            await asyncio.sleep(0.5)
+            await msg.edit_text(
+                f"📦 <b>{case['name']}</b>\n\n{anim_text}",
+                parse_mode="HTML"
+            )
+        
+        await asyncio.sleep(0.5)
+        
+        # Выбираем случайный приз
+        prize = await db.select_random_prize(case_id)
+        if not prize:
+            await msg.edit_text(
+                "❌ Ошибка: в кейсе нет призов. Обратитесь к администратору.",
+                parse_mode="HTML"
+            )
+            logger.error(f"В Stars кейсе {case_id} нет призов после успешного платежа")
+            return
+        
+        # Записываем открытие кейса (без блокировки на 24 часа для Stars кейсов)
+        await db.open_case(user_id, case_id, prize['id'])
+        
+        # Добавляем донат на баланс пользователя
+        if prize['donate_amount'] > 0:
+            await db.add_to_user_balance(
+                user_id,
+                prize['donate_amount'],
+                source="case_prize_stars",
+                description=f"Приз из Stars кейса: {prize['prize_name']}"
+            )
+        
+        # Формируем сообщение о выигрыше
+        text = (
+            f"🎉 <b>Поздравляем!</b>\n\n"
+            f"Вы выиграли:\n"
+            f"<b>{prize['prize_name']}</b>\n"
+        )
+        
+        if prize.get('prize_description'):
+            text += f"\n{prize['prize_description']}\n"
+        
+        if prize['donate_amount'] > 0:
+            balance = await db.get_user_balance(user_id)
+            text += (
+                f"\n💰 Вам начислено: <b>{prize['donate_amount']} доната</b>\n"
+                f"💵 Ваш баланс: <b>{balance} доната</b>"
+            )
+        
+        await msg.edit_text(
+            text,
+            parse_mode="HTML",
+            reply_markup=get_case_open_keyboard(case_id, True, 0, True, stars_price)
+        )
+        
+        logger.info(f"Пользователь {user_id} успешно открыл Stars кейс {case_id} и выиграл приз {prize['id']}")
+    except Exception as e:
+        logger.error(f"Ошибка при обработке платежа Stars кейса: {e}", exc_info=True)
+        await message.answer("❌ Произошла ошибка при открытии кейса. Обратитесь к администратору.")
 
 
 @router.callback_query(F.data == "referral_system")

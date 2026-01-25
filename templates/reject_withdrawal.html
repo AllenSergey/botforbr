@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отклонить заявку - BRHelper</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        {% from "includes/header.html" import render_header %}
+        {{ render_header("❌ Отклонить заявку на вывод", "withdrawals") }}
+        
+        <main>
+            <div class="section">
+                <h2>Информация о заявке</h2>
+                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <p><strong>ID заявки:</strong> #{{ withdrawal_request.id }}</p>
+                    <p><strong>Пользователь:</strong> 
+                        {% if withdrawal_request.username %}@{{ withdrawal_request.username}}{% else %}ID: {{ withdrawal_request.user_id }}{% endif %}
+                    </p>
+                    <p><strong>Сумма:</strong> {{ withdrawal_request.amount }} доната</p>
+                    <p><strong>Ник в игре:</strong> {{ withdrawal_request.game_nickname }}</p>
+                    <p><strong>Сервер:</strong> {{ withdrawal_request.server_name }}</p>
+                    <p><strong>Дата создания:</strong> {{ withdrawal_request.created_at }}</p>
+                </div>
+                
+                <form method="post" action="/withdrawals/{{ withdrawal_request.id }}/reject">
+                    <div class="form-group">
+                        <label for="rejection_reason">Причина отклонения:</label>
+                        <textarea id="rejection_reason" name="rejection_reason" rows="5" required 
+                                  placeholder="Укажите причину отклонения заявки. Это сообщение будет отправлено пользователю."></textarea>
+                        <small>⚠️ Баланс пользователя останется списанным.</small>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-danger" 
+                                onclick="return confirm('Вы уверены, что хотите отклонить заявку #{{ withdrawal_request.id }}? Баланс останется списанным.')">
+                            ❌ Отклонить заявку
+                        </button>
+                        <a href="/withdrawals" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

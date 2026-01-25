@@ -48,13 +48,41 @@ def get_bot_instance():
     return bot_instance
 
 
+async def cleanup_expired_links_loop():
+    """Цикл автоматического удаления истекших ссылок"""
+    import asyncio
+    logger.info("Запущен цикл автоматического удаления истекших ссылок (проверка каждые 60 минут)")
+    
+    while True:
+        try:
+            deleted_count = await db.delete_expired_verification_links()
+            if deleted_count > 0:
+                logger.info(f"Автоматически удалено {deleted_count} истекших ссылок")
+            await asyncio.sleep(60 * 60)  # Проверка каждый час
+        except Exception as e:
+            logger.error(f"Ошибка в цикле удаления истекших ссылок: {e}", exc_info=True)
+            await asyncio.sleep(60)  # При ошибке ждем минуту перед повтором
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Инициализация при запуске и очистка при остановке"""
+    import asyncio
     # Инициализация базы данных при запуске
     await db.init_db()
+    
+    # Запускаем задачу автоматического удаления ссылок
+    cleanup_task = asyncio.create_task(cleanup_expired_links_loop())
+    logger.info("Задача автоматического удаления ссылок запущена")
+    
     yield
-    # Очистка при остановке (если нужно)
+    
+    # Очистка при остановке
+    cleanup_task.cancel()
+    try:
+        await cleanup_task
+    except asyncio.CancelledError:
+        pass
 
 
 app = FastAPI(title="BRHelper Admin Panel", lifespan=lifespan)
@@ -876,20 +904,30 @@ async def broadcasts_page(request: Request):
 
 
 @app.get("/broadcasts/{broadcast_id}", response_class=HTMLResponse)
-async def broadcast_detail_page(request: Request, broadcast_id: int):
+async def broadcast_detail_page(request: Request, broadcast_id: int, page: int = 1, per_page: int = 50):
     """Страница детальной информации о рассылке"""
     broadcast = await db.get_broadcast(broadcast_id)
     if not broadcast:
         raise HTTPException(status_code=404, detail="Рассылка не найдена")
     
     stats = await db.get_broadcast_statistics(broadcast_id)
-    users_status = await db.get_broadcast_users_status(broadcast_id)
+    
+    # Пагинация для списка пользователей
+    total_users = await db.get_broadcast_users_status_count(broadcast_id)
+    offset = (page - 1) * per_page
+    users_status = await db.get_broadcast_users_status(broadcast_id, limit=per_page, offset=offset)
+    
+    total_pages = (total_users + per_page - 1) // per_page if total_users > 0 else 1
     
     return templates.TemplateResponse("broadcast_detail.html", {
         "request": request,
         "broadcast": dict(broadcast),
         "stats": stats,
-        "users_status": users_status
+        "users_status": users_status,
+        "page": page,
+        "per_page": per_page,
+        "total_pages": total_pages,
+        "total_users": total_users
     })
 
 
@@ -1515,6 +1553,10 @@ async def user_profile_page(request: Request, user_id: int):
     if not user_profile:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
     
+    # Получаем список рефералов пользователя
+    referrals = await db.get_user_referrals(user_id)
+    user_profile['referrals'] = referrals
+    
     return templates.TemplateResponse("user_profile.html", {
         "request": request,
         "user": user_profile
@@ -1578,6 +1620,10 @@ async def complete_withdrawal(request_id: int, request: Request):
         if not withdrawal_request:
             raise HTTPException(status_code=404, detail="Заявка не найдена")
         
+        # Проверяем, что заявка еще в статусе pending
+        if withdrawal_request['status'] != 'pending':
+            raise HTTPException(status_code=400, detail=f"Заявка уже обработана (статус: {withdrawal_request['status']})")
+        
         # Завершаем заявку
         success = await db.complete_withdrawal_request(request_id, completed_by_user_id)
         if not success:
@@ -1618,6 +1664,80 @@ async def complete_withdrawal(request_id: int, request: Request):
         raise
     except Exception as e:
         logger.error(f"Ошибка при завершении заявки {request_id}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Внутренняя ошибка сервера: {str(e)}")
+
+
+@app.get("/withdrawals/{request_id}/reject", response_class=HTMLResponse)
+async def reject_withdrawal_page(request: Request, request_id: int):
+    """Страница отклонения заявки на вывод"""
+    withdrawal_request = await db.get_withdrawal_request(request_id)
+    if not withdrawal_request:
+        raise HTTPException(status_code=404, detail="Заявка не найдена")
+    
+    if withdrawal_request['status'] != 'pending':
+        raise HTTPException(status_code=400, detail="Заявка уже обработана")
+    
+    return templates.TemplateResponse("reject_withdrawal.html", {
+        "request": request,
+        "withdrawal_request": withdrawal_request
+    })
+
+
+@app.post("/withdrawals/{request_id}/reject")
+async def reject_withdrawal(request_id: int, rejection_reason: str = Form(...), request: Request = None):
+    """Отклонить заявку на вывод"""
+    try:
+        rejected_by_user_id = 1  # Временное значение
+        
+        # Получаем информацию о заявке до отклонения
+        withdrawal_request = await db.get_withdrawal_request(request_id)
+        if not withdrawal_request:
+            raise HTTPException(status_code=404, detail="Заявка не найдена")
+        
+        if withdrawal_request['status'] != 'pending':
+            raise HTTPException(status_code=400, detail="Заявка уже обработана")
+        
+        # Отклоняем заявку
+        success = await db.reject_withdrawal_request(request_id, rejected_by_user_id, rejection_reason)
+        if not success:
+            raise HTTPException(status_code=500, detail="Ошибка при отклонении заявки")
+        
+        # Отправляем уведомление пользователю через бота
+        try:
+            bot = get_bot_instance()
+            if bot:
+                user_id = withdrawal_request['user_id']
+                amount = withdrawal_request['amount']
+                game_nickname = withdrawal_request['game_nickname']
+                server_name = withdrawal_request['server_name']
+                
+                message_text = (
+                    f"❌ <b>Заявка на вывод отклонена</b>\n\n"
+                    f"📋 Заявка #{request_id}\n"
+                    f"💰 Сумма: <b>{amount} доната</b>\n"
+                    f"👤 Ник: <b>{game_nickname}</b>\n"
+                    f"🖥️ Сервер: <b>{server_name}</b>\n\n"
+                    f"<b>Причина отклонения:</b>\n{rejection_reason}\n\n"
+                    f"⚠️ Баланс остается списанным."
+                )
+                
+                await bot.send_message(
+                    chat_id=user_id,
+                    text=message_text,
+                    parse_mode="HTML"
+                )
+                logger.info(f"Уведомление отправлено пользователю {user_id} об отклонении заявки #{request_id}")
+            else:
+                logger.warning("Бот не инициализирован, уведомление не отправлено")
+        except Exception as e:
+            logger.error(f"Ошибка при отправке уведомления пользователю {withdrawal_request.get('user_id', 'unknown')}: {e}", exc_info=True)
+            # Не прерываем выполнение, если уведомление не отправилось
+        
+        return RedirectResponse(url="/withdrawals", status_code=303)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка при отклонении заявки {request_id}: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"Внутренняя ошибка сервера: {str(e)}")
 
 
@@ -1999,13 +2119,21 @@ async def check_verification(session_token: str = Form(...), user_id: int = Form
 @app.get("/case-verification", response_class=HTMLResponse)
 async def case_verification_page(request: Request):
     """Страница управления системой проверки ссылок"""
+    from datetime import datetime, timedelta
+    
     settings = await db.get_verification_settings()
     links = await db.get_all_verification_links()
     current_link = await db.get_current_verification_link()
     clicks_stats = await db.get_link_clicks_statistics(days=7)
     
-    # Группируем статистику по ссылкам
+    # Группируем статистику по ссылкам и вычисляем время до удаления
     stats_by_link = {}
+    links_with_deletion_time = []
+    now = moscow_now()
+    # Убираем timezone для вычислений (работаем с naive datetime)
+    if now.tzinfo is not None:
+        now = now.replace(tzinfo=None)
+    
     for stat in clicks_stats:
         link_id = stat['id']
         if link_id not in stats_by_link:
@@ -2015,13 +2143,77 @@ async def case_verification_page(request: Request):
                 'today_clicks': 0
             }
         stats_by_link[link_id]['total_clicks'] += stat.get('total_clicks', 0) or 0
-        if stat.get('date') == moscow_now().date().isoformat():
+        if stat.get('date') == now.date().isoformat():
             stats_by_link[link_id]['today_clicks'] = stat.get('total_clicks', 0) or 0
+    
+    # Вычисляем время до удаления для каждой ссылки
+    for link in links:
+        link_dict = dict(link)
+        if link_dict.get('post_date'):
+            try:
+                # Парсим дату поста
+                if isinstance(link_dict['post_date'], str):
+                    post_date_str = link_dict['post_date'].strip()
+                    # Пробуем разные форматы (ISO с T, обычный формат, только дата)
+                    formats = [
+                        '%Y-%m-%dT%H:%M:%S',      # ISO формат с секундами: 2026-01-19T09:34:00
+                        '%Y-%m-%dT%H:%M',          # ISO формат без секунд: 2026-01-19T09:34
+                        '%Y-%m-%d %H:%M:%S',       # Обычный формат с секундами: 2026-01-19 09:34:00
+                        '%Y-%m-%d %H:%M:%S.%f',    # С микросекундами: 2026-01-19 09:34:00.123456
+                        '%Y-%m-%d',                # Только дата: 2026-01-19
+                    ]
+                    post_date = None
+                    for fmt in formats:
+                        try:
+                            post_date = datetime.strptime(post_date_str, fmt)
+                            break
+                        except ValueError:
+                            continue
+                    
+                    if post_date is None:
+                        raise ValueError(f"Не удалось распарсить дату: {post_date_str}")
+                else:
+                    post_date = link_dict['post_date']
+                
+                # Убеждаемся, что post_date без timezone (как и now из moscow_now)
+                if post_date.tzinfo is not None:
+                    post_date = post_date.replace(tzinfo=None)
+                
+                # Вычисляем время удаления (post_date + 48 часов)
+                deletion_time = post_date + timedelta(hours=48)
+                
+                # Вычисляем оставшееся время (now тоже без timezone)
+                time_until_deletion = deletion_time - now
+                
+                if time_until_deletion.total_seconds() > 0:
+                    # Время до удаления еще не прошло
+                    hours = int(time_until_deletion.total_seconds() // 3600)
+                    minutes = int((time_until_deletion.total_seconds() % 3600) // 60)
+                    link_dict['time_until_deletion'] = f"{hours}ч {minutes}м"
+                    link_dict['deletion_time'] = deletion_time.strftime('%Y-%m-%d %H:%M:%S')
+                    link_dict['is_expired'] = False
+                    link_dict['hours_until_deletion'] = hours  # Для определения цвета
+                else:
+                    # Время удаления уже прошло
+                    link_dict['time_until_deletion'] = "Истекло"
+                    link_dict['deletion_time'] = deletion_time.strftime('%Y-%m-%d %H:%M:%S')
+                    link_dict['is_expired'] = True
+                    link_dict['hours_until_deletion'] = 0
+            except Exception as e:
+                logger.error(f"Ошибка при вычислении времени удаления для ссылки {link_dict.get('id')}: {e}, post_date={link_dict.get('post_date')}")
+                link_dict['time_until_deletion'] = None
+                link_dict['is_expired'] = False
+                link_dict['hours_until_deletion'] = None
+        else:
+            link_dict['time_until_deletion'] = None
+            link_dict['is_expired'] = False
+        
+        links_with_deletion_time.append(link_dict)
     
     return templates.TemplateResponse("case_verification.html", {
         "request": request,
         "settings": settings,
-        "links": links,
+        "links": links_with_deletion_time,
         "current_link": current_link,
         "stats_by_link": stats_by_link
     })
@@ -2050,22 +2242,43 @@ async def add_verification_link_page(request: Request):
 @app.post("/case-verification/links/add", response_class=RedirectResponse)
 async def add_verification_link(
     url: str = Form(...),
-    display_order: int = Form(0)
+    display_order: int = Form(0),
+    post_date: str = Form(...)
 ):
     """Добавить новую ссылку"""
-    await db.add_verification_link(url, display_order)
+    await db.add_verification_link(url, display_order, post_date)
     return RedirectResponse(url="/case-verification", status_code=303)
+
+
+@app.get("/case-verification/links/{link_id}/edit", response_class=HTMLResponse)
+async def edit_verification_link_page(request: Request, link_id: int):
+    """Страница редактирования ссылки"""
+    link = await db.get_verification_link_by_id(link_id)
+    if not link:
+        raise HTTPException(status_code=404, detail="Ссылка не найдена")
+    
+    return templates.TemplateResponse("case_verification_link_form.html", {
+        "request": request,
+        "link": link
+    })
 
 
 @app.post("/case-verification/links/{link_id}/update", response_class=RedirectResponse)
 async def update_verification_link_route(
     link_id: int,
+    request: Request,
     url: Optional[str] = Form(None),
     display_order: Optional[int] = Form(None),
-    is_active: Optional[bool] = Form(None)
+    is_active: Optional[str] = Form(None),
+    post_date: Optional[str] = Form(None)
 ):
     """Обновить ссылку"""
-    await db.update_verification_link(link_id, url, display_order, is_active)
+    # Обрабатываем is_active как строку из формы
+    is_active_bool = None
+    if is_active is not None:
+        is_active_bool = is_active == "1" or is_active == "true"
+    
+    await db.update_verification_link(link_id, url, display_order, is_active_bool, post_date)
     return RedirectResponse(url="/case-verification", status_code=303)
 
 
