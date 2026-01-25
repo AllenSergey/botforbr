@@ -3990,6 +3990,18 @@ class Database:
                 if await cursor.fetchone():
                     return False  # Пользователь уже был приглашен
                 
+                # ВАЖНО: Проверяем, был ли пользователь уже в системе
+                # Если пользователь уже использовал бота ранее, он не может быть рефералом
+                cursor = await db.execute("""
+                    SELECT first_seen FROM users_stats WHERE user_id = ?
+                """, (referred_id,))
+                existing_user = await cursor.fetchone()
+                
+                if existing_user:
+                    # Пользователь уже был в системе - не сохраняем реферальную ссылку
+                    logger.info(f"Пользователь {referred_id} уже использовал бота ранее (first_seen: {existing_user[0]}), реферальная ссылка не сохраняется")
+                    return False
+                
                 # Сохраняем временную запись
                 await db.execute("""
                     INSERT OR REPLACE INTO pending_referrals (referred_id, referrer_id)
@@ -4032,6 +4044,48 @@ class Database:
                 
                 # Проверяем, что пользователь не приглашает сам себя
                 if referrer_id == referred_id:
+                    return False
+                
+                # ВАЖНО: Проверяем, был ли пользователь уже в системе до перехода по реферальной ссылке
+                # Получаем время создания pending_referral (когда пользователь перешел по ссылке)
+                cursor = await db.execute("""
+                    SELECT created_at FROM pending_referrals 
+                    WHERE referred_id = ? AND referrer_id = ?
+                    ORDER BY created_at DESC LIMIT 1
+                """, (referred_id, referrer_id))
+                pending_row = await cursor.fetchone()
+                
+                # Проверяем, был ли пользователь уже в системе
+                cursor = await db.execute("""
+                    SELECT first_seen FROM users_stats WHERE user_id = ?
+                """, (referred_id,))
+                user_row = await cursor.fetchone()
+                
+                if user_row and pending_row:
+                    # Пользователь существует в системе
+                    first_seen = user_row[0]
+                    referral_link_time = pending_row[0]
+                    
+                    # Если пользователь был создан ДО перехода по реферальной ссылке (с запасом в 2 минуты на случай рассинхронизации),
+                    # то он уже использовал бота ранее и не может быть рефералом
+                    cursor = await db.execute("""
+                        SELECT 1 FROM users_stats 
+                        WHERE user_id = ? AND datetime(first_seen) < datetime(?, '-2 minutes')
+                    """, (referred_id, referral_link_time))
+                    existing_before_referral = await cursor.fetchone()
+                    
+                    if existing_before_referral:
+                        # Пользователь уже был в системе до перехода по реферальной ссылке
+                        logger.info(f"Пользователь {referred_id} уже использовал бота ранее (first_seen: {first_seen}, referral_link_time: {referral_link_time}), реферал не засчитывается")
+                        # Удаляем pending_referral, так как это не новый пользователь
+                        await db.execute("""
+                            DELETE FROM pending_referrals WHERE referred_id = ?
+                        """, (referred_id,))
+                        await db.commit()
+                        return False
+                elif user_row and not pending_row:
+                    # Пользователь существует, но нет pending_referral - значит он уже был в системе
+                    logger.info(f"Пользователь {referred_id} уже использовал бота ранее (first_seen: {user_row[0]}), нет pending_referral, реферал не засчитывается")
                     return False
                 
                 # Создаем запись о реферале
