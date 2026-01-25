@@ -36,6 +36,7 @@
                     <a href="/withdrawals" class="btn {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}">Все</a>
                     <a href="/withdrawals?status=pending" class="btn {% if status_filter == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">Ожидают</a>
                     <a href="/withdrawals?status=completed" class="btn {% if status_filter == 'completed' %}btn-primary{% else %}btn-secondary{% endif %}">Выполнено</a>
+                    <a href="/withdrawals?status=rejected" class="btn {% if status_filter == 'rejected' %}btn-primary{% else %}btn-secondary{% endif %}">Отклонено</a>
                 </div>
             </div>
 
@@ -79,6 +80,14 @@
                                     {% if req.completed_at %}
                                     <br><small>{{ req.completed_at }}</small>
                                     {% endif %}
+                                    {% elif req.status == 'rejected' %}
+                                    <span style="color: red; font-weight: bold;">❌ Отклонено</span>
+                                    {% if req.completed_at %}
+                                    <br><small>{{ req.completed_at }}</small>
+                                    {% endif %}
+                                    {% if req.rejection_reason %}
+                                    <br><small style="color: #666;">{{ req.rejection_reason }}</small>
+                                    {% endif %}
                                     {% else %}
                                     {{ req.status }}
                                     {% endif %}
@@ -86,11 +95,16 @@
                                 <td>{{ req.created_at }}</td>
                                 <td>
                                     {% if req.status == 'pending' %}
-                                    <form method="post" action="/withdrawals/{{ req.id }}/complete" style="display: inline;">
-                                        <button type="submit" class="btn btn-small btn-success" onclick="return confirm('Вы уверены, что хотите отметить заявку #{{ req.id }} как выполненную? Пользователю будет отправлено уведомление.')">
-                                            ✅ Выполнено
-                                        </button>
-                                    </form>
+                                    <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                        <form method="post" action="/withdrawals/{{ req.id }}/complete" style="display: inline;">
+                                            <button type="submit" class="btn btn-small btn-success" onclick="return confirm('Вы уверены, что хотите отметить заявку #{{ req.id }} как выполненную? Пользователю будет отправлено уведомление.')">
+                                                ✅ Выполнено
+                                            </button>
+                                        </form>
+                                        <a href="/withdrawals/{{ req.id }}/reject" class="btn btn-small btn-danger">
+                                            ❌ Отклонить
+                                        </a>
+                                    </div>
                                     {% endif %}
                                 </td>
                             </tr>

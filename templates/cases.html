@@ -28,6 +28,7 @@
                                 <th>ID</th>
                                 <th>Название</th>
                                 <th>Описание</th>
+                                <th>Тип</th>
                                 <th>Порядок</th>
                                 <th>Статус</th>
                                 <th>Действия</th>
@@ -39,6 +40,13 @@
                                 <td>{{ case.id }}</td>
                                 <td><strong>{{ case.name }}</strong></td>
                                 <td>{{ case.description or '-' }}</td>
+                                <td>
+                                    {% if case.is_stars_case %}
+                                    <span class="badge badge-info">⭐ Stars ({{ case.stars_price or 0 }})</span>
+                                    {% else %}
+                                    <span class="badge badge-secondary">Обычный</span>
+                                    {% endif %}
+                                </td>
                                 <td>{{ case.display_order }}</td>
                                 <td>
                                     {% if case.is_active %}

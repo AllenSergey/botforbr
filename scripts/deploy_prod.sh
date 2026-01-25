@@ -137,3 +137,13 @@ if [ -n "$BOT_RUNNING" ] && [ -n "$WEB_RUNNING" ]; then
 else
     error "Сервисы не запущены!"
 fi
+
+
+
+
+
+
+
+
+
+

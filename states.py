@@ -73,3 +73,9 @@ class PromocodeStates(StatesGroup):
     """Состояния для работы с промокодами"""
     waiting_for_promocode = State()  # Ожидание ввода промокода
 
+
+class RotationStates(StatesGroup):
+    """Состояния для работы с ротацией ссылок"""
+    waiting_for_url = State()  # Ожидание ввода URL ссылки
+    waiting_for_order = State()  # Ожидание ввода порядка отображения
+    waiting_for_post_date = State()  # Ожидание ввода даты поста (опционально)

@@ -64,6 +64,36 @@
                     </label>
                 </div>
 
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_stars_case" value="true" id="is_stars_case">
+                        Кейс за Telegram Stars
+                    </label>
+                    <small>Если отмечено, кейс можно открыть только за Telegram Stars</small>
+                </div>
+
+                <div class="form-group" id="stars_price_group" style="display: none;">
+                    <label for="stars_price">Цена в Telegram Stars:</label>
+                    <input type="number" id="stars_price" name="stars_price" value="0" min="1" step="1">
+                    <small>Минимальная цена: 1 Star</small>
+                </div>
+
+                <script>
+                    document.getElementById('is_stars_case').addEventListener('change', function() {
+                        const starsPriceGroup = document.getElementById('stars_price_group');
+                        const starsPriceInput = document.getElementById('stars_price');
+                        if (this.checked) {
+                            starsPriceGroup.style.display = 'block';
+                            starsPriceInput.required = true;
+                            starsPriceInput.min = 1;
+                        } else {
+                            starsPriceGroup.style.display = 'none';
+                            starsPriceInput.required = false;
+                            starsPriceInput.value = 0;
+                        }
+                    });
+                </script>
+
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Добавить</button>
                     <a href="/cases" class="btn btn-secondary">Отмена</a>

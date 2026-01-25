@@ -249,3 +249,13 @@ cp backups/database_backup_YYYYMMDD_HHMMSS.db database.db
 1. Проверьте логи: `tail -f bot.log`
 2. Проверьте статус Git: `git status`
 3. Убедитесь, что все зависимости установлены: `pip3 install -r requirements.txt`
+
+
+
+
+
+
+
+
+
+

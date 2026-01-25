@@ -76,6 +76,67 @@ async def process_vehicle_images(vehicle_id: int, new_images_dir: Path, target_d
     return image_name
 
 
+async def process_vehicle_images_by_name(image_base_name: str, new_images_dir: Path, target_dir: Path, vehicles_zip_path: Path = None):
+    """Обработать изображения автомобиля по базовому имени изображения"""
+    image_name = None
+    
+    # Сначала проверяем прямую папку с изображениями
+    if new_images_dir.exists():
+        possible_names = [
+            f"{image_base_name}.zip",
+            f"{image_base_name}.png",
+            f"{image_base_name}.jpg",
+            f"{image_base_name}.jpeg",
+        ]
+        
+        for name in possible_names:
+            source_path = new_images_dir / "vehicles" / name
+            if source_path.exists():
+                if name.endswith('.zip'):
+                    target_path = target_dir / name
+                    shutil.copy2(source_path, target_path)
+                    image_name = name.replace('.zip', '.png')
+                    print(f"  Скопирован архив изображения: {name}")
+                    return image_name
+                elif name.endswith(('.png', '.jpg', '.jpeg')):
+                    archive_name = name.replace('.png', '.zip').replace('.jpg', '.zip').replace('.jpeg', '.zip')
+                    target_path = target_dir / archive_name
+                    with zipfile.ZipFile(target_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+                        zipf.write(source_path, name)
+                    image_name = name
+                    print(f"  Создан архив изображения: {archive_name}")
+                    return image_name
+    
+    # Если не нашли, проверяем архивы vehicles.zip
+    if vehicles_zip_path and vehicles_zip_path.exists():
+        try:
+            with zipfile.ZipFile(vehicles_zip_path, 'r') as zip_ref:
+                # Ищем архив с изображением внутри vehicles.zip
+                zip_entry = f"vehicles/{image_base_name}.zip"
+                
+                if zip_entry in zip_ref.namelist():
+                    # Извлекаем во временную папку
+                    temp_dir = Path("temp_extract")
+                    temp_dir.mkdir(exist_ok=True)
+                    extracted_path = temp_dir / Path(zip_entry).name
+                    zip_ref.extract(zip_entry, temp_dir)
+                    
+                    # Перемещаем извлеченный архив в целевую папку
+                    final_name = f"{image_base_name}.zip"
+                    target_path = target_dir / final_name
+                    if extracted_path.exists():
+                        shutil.move(str(extracted_path), str(target_path))
+                        image_name = final_name.replace('.zip', '.png')
+                        print(f"  Извлечен архив изображения из vehicles.zip: {final_name}")
+                        # Удаляем временную папку
+                        shutil.rmtree(temp_dir, ignore_errors=True)
+                        return image_name
+        except Exception as e:
+            print(f"  Ошибка при обработке vehicles.zip: {e}")
+    
+    return image_name
+
+
 async def process_skin_images_by_name(image_base_name: str, new_images_dir: Path, target_dir: Path, skins_zip_path: Path = None):
     """Обработать изображения скина по базовому имени изображения"""
     image_name = None
@@ -243,6 +304,10 @@ async def import_new_vehicles(new_jsons_dir: Path):
         # Пробуем найти images в корне new_jsons_dir
         new_images_dir = new_jsons_dir / "images"
     
+    # Если папки images нет, проверяем папку vehicles напрямую в корне new_jsons_dir
+    if not new_images_dir.exists() and (new_jsons_dir / "vehicles").exists():
+        new_images_dir = new_jsons_dir
+    
     # Ищем vehicles.zip в той же папке
     vehicles_zip_path = vehicles_dir / "vehicles.zip"
     if not vehicles_zip_path.exists():
@@ -266,8 +331,19 @@ async def import_new_vehicles(new_jsons_dir: Path):
             # Фильтруем только нужные поля
             vehicle_data = {field: vehicle.get(field) for field in fields_to_import}
             
-            # Обрабатываем изображения
-            image_name = await process_vehicle_images(vehicle_id, new_images_dir, target_images_dir, vehicles_zip_path)
+            # Получаем имя изображения из JSON или используем vehicle_id
+            image_name_from_json = vehicle.get('imageName')
+            if image_name_from_json:
+                # Убираем расширение, если есть
+                image_base = image_name_from_json.replace('.png', '').replace('.jpg', '').replace('.jpeg', '')
+                # Обрабатываем изображения по imageName из JSON
+                image_name = await process_vehicle_images_by_name(image_base, new_images_dir, target_images_dir, vehicles_zip_path)
+                # Если не нашли по imageName, пробуем по ID
+                if not image_name:
+                    image_name = await process_vehicle_images(vehicle_id, new_images_dir, target_images_dir, vehicles_zip_path)
+            else:
+                # Обрабатываем изображения по ID
+                image_name = await process_vehicle_images(vehicle_id, new_images_dir, target_images_dir, vehicles_zip_path)
             
             # Добавляем автомобиль с флагом is_new = True
             success = await db.add_vehicle(vehicle_data, is_new=True, image_name=image_name)
@@ -337,6 +413,10 @@ async def import_new_skins(new_jsons_dir: Path):
     if not new_images_dir.exists():
         # Пробуем найти images в корне new_jsons_dir
         new_images_dir = new_jsons_dir / "images"
+    
+    # Если папки images нет, проверяем папку skins напрямую в корне new_jsons_dir
+    if not new_images_dir.exists() and (new_jsons_dir / "skins").exists():
+        new_images_dir = new_jsons_dir
     
     # Ищем skins.zip в той же папке
     skins_zip_path = skins_dir / "skins.zip"
@@ -409,15 +489,28 @@ async def main():
     await db.init_db()
     
     # Путь к папке с новыми JSON файлами
-    new_jsons_dir = Path("new_jsons_images")
+    # Проверяем наличие подпапки с датой (например, 18.12)
+    import os
+    base_dir = Path("new_jsons_images")
+    new_jsons_dir = None
     
-    if not new_jsons_dir.exists():
-        print(f"\nОшибка: папка {new_jsons_dir} не найдена!")
+    if base_dir.exists():
+        # Ищем подпапки с датами
+        subdirs = [d for d in base_dir.iterdir() if d.is_dir()]
+        if subdirs:
+            # Берем последнюю по дате модификации или самую новую
+            new_jsons_dir = max(subdirs, key=lambda x: x.stat().st_mtime)
+            print(f"Найдена папка: {new_jsons_dir}")
+        else:
+            new_jsons_dir = base_dir
+    
+    if not new_jsons_dir or not new_jsons_dir.exists():
+        print(f"\nОшибка: папка new_jsons_images не найдена или пуста!")
         print("Создайте папку new_jsons_images и поместите туда:")
         print("  - vehicles.json (опционально)")
         print("  - skins.json (опционально)")
-        print("  - images/vehicles/ (папка с архивами изображений автомобилей)")
-        print("  - images/skins/ (папка с архивами изображений скинов)")
+        print("  - vehicles/ (папка с архивами изображений автомобилей)")
+        print("  - skins/ (папка с архивами изображений скинов)")
         return
     
     # Импортируем новые автомобили

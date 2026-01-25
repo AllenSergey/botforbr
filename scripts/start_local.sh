@@ -103,3 +103,13 @@ log "База данных: database_test.db"
 log "Логи бота: tail -f bot_local.log"
 log "Логи веб-сервера: tail -f web_local.log"
 log "=========================================="
+
+
+
+
+
+
+
+
+
+

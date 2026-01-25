@@ -1,9 +1,9 @@
 ﻿{
     "Properties": [
         {
-            "season_color": "#F25D00",
-            "season_name": "ТАЙНА ШКАТУЛКИ",
-            "season_days": 49,
+            "season_color": "#2F6306",
+            "season_name": "НОВОГОДНЕЕ ЧУДО",
+            "season_days": 42,
             "bg_season_bp": "bg_season_calendar.png",
             "ic_season_bp": "ic_season_bp.png",
             "bgImage": "bg_bp.png",
@@ -20,19 +20,19 @@
             "weaklyTasksReward": 5000,
             "levelExp": 1000,
             "levelPrice": 150,
-            "seasonNumber": 25
+            "seasonNumber": 26
         }
     ],
     "DeluxeRewards": [
     {
         "id": 1,
-        "name": "Ferrari Dino 246 GT",
-        "nameStore": "Fer Deeno 246",
+        "name": "Lamborghini Reventon",
+        "nameStore": "Reveton",
         "typeId": 5,
-        "awardId": 28698,
+        "awardId": 28710,
         "count": 0,
-        "subcount": 123,
-        "renderId": "img_28698.png"
+        "subcount": 142,
+        "renderId": "img_28710.png"
     },
     {
         "id": 2,
@@ -43,10 +43,10 @@
     },
     {
         "id": 3,
-        "name": "X200 ПЫЛЬ",
+        "name": "X250 ПЫЛЬ",
         "typeId": 21,
         "awardId": 0,
-        "count": 200
+        "count": 250
     },
     {
         "id": 4,
@@ -59,22 +59,22 @@
     "PremiumLevel": [
     {
         "id": 1,
-        "name": "40 BC",
-        "description": "40 BC",
+        "name": "20 BC",
+        "description": "20 BC",
         "rarity": 3,
         "typeId": 3,
         "awardId": 0,
-        "count": 40,
+        "count": 20,
         "typeReward": 0
     },
     {
         "id": 2,
-        "name": "15000 Р",
-        "description": "15000 Р",
+        "name": "10000 Р",
+        "description": "10000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 15000,
+        "count": 10000,
         "typeReward": 0
     },
     {
@@ -99,14 +99,14 @@
     },
     {
         "id": 5,
-        "name": "Сумка",
-        "description": "Сумка Медиума",
+        "name": "Рюкзак",
+        "description": "Рюкзак Снежный-друг",
         "rarity": 4,
         "typeId": 11,
-        "awardId": 1024,
+        "awardId": 1049,
         "count": 1,
         "typeReward": 1,
-        "renderId": "img_100066.png"
+        "renderId": "img_100104.png"
     },
     {
         "id": 6,
@@ -120,12 +120,12 @@
     },
     {
         "id": 7,
-        "name": "15000 Р",
-        "description": "15000 Р",
+        "name": "10000 Р",
+        "description": "10000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 15000,
+        "count": 10000,
         "typeReward": 0
     },
     {
@@ -150,17 +150,17 @@
     },
     {
         "id": 10,
-        "name": "Cadillac Miller-Meteor",
-        "nameStore": "Meteo 1959-1",
-        "description": "Cadillac Miller-Meteor 1959 Ecto-1",
-        "descriptionStore": "Meteo 1959-1",
+        "name": "Jeep Grand Wagoneer",
+        "nameStore": "Grand Big Wagone",
+        "description": "Jeep Grand Wagoneer 1990",
+        "descriptionStore": "Grand Big Wagone",
         "rarity": 5,
         "typeId": 5,
-        "awardId": 28699,
+        "awardId": 28711,
         "count": 0,
-        "subcount": 124,
+        "subcount": 143,
         "typeReward": 1,
-        "renderId": "img_28699.png"
+        "renderId": "img_28711.png"
     },
     {
         "id": 11,
@@ -206,14 +206,13 @@
     },
     {
         "id": 15,
-        "name": "Рюкзак",
-        "description": "Рюкзак Выжившего",
-        "rarity": 4,
-        "typeId": 11,
-        "awardId": 1025,
+        "name": "ЕЖЕДНЕВНЫЙ X1",
+        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
+        "rarity": 2,
+        "typeId": 4,
+        "awardId": 1,
         "count": 1,
-        "typeReward": 1,
-        "renderId": "img_100067.png"
+        "typeReward": 0
     },
     {
         "id": 16,
@@ -257,14 +256,14 @@
     },
     {
         "id": 20,
-        "name": "Ростислав ",
-        "description": "Блогер",
+        "name": "Ярослав",
+        "description": "Ярослав Зимин",
         "rarity": 4,
         "typeId": 11,
         "awardId": 134,
-        "count": 5500054,
+        "count": 5500064,
         "typeReward": 1,
-        "renderId": "img_5500054.png"
+        "renderId": "img_5500064.png"
     },
     {
         "id": 21,
@@ -280,12 +279,12 @@
     },
     {
         "id": 22,
-        "name": "15000 Р",
-        "description": "15000 Р",
+        "name": "20000 Р",
+        "description": "20000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 15000,
+        "count": 20000,
         "typeReward": 0
     },
     {
@@ -300,12 +299,12 @@
     },
     {
         "id": 24,
-        "name": "X15 ПЫЛЬ",
-        "description": "X15 ПЫЛЬ",
+        "name": "X10 ПЫЛЬ",
+        "description": "X10 ПЫЛЬ",
         "rarity": 1,
         "typeId": 21,
         "awardId": 0,
-        "count": 15,
+        "count": 10,
         "typeReward": 0
     },
     {
@@ -330,12 +329,12 @@
     },
     {
         "id": 27,
-        "name": "15000 Р",
-        "description": "15000 Р",
+        "name": "20000 Р",
+        "description": "20000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 15000,
+        "count": 20000,
         "typeReward": 0
     },
     {
@@ -360,17 +359,17 @@
     },
     {
         "id": 30,
-        "name": "Jeep Cherokee 1993",
-        "nameStore": "Charoke 1993",
-        "description": "Jeep Cherokee 1993",
-        "descriptionStore": "Charoke 1993",
+        "name": "Mercedes-Benz X-Class",
+        "nameStore": "X-Pickup",
+        "description": "Mercedes-Benz X-Class",
+        "descriptionStore": "X-Pickup",
         "rarity": 5,
         "typeId": 5,
-        "awardId": 28700,
+        "awardId": 28712,
         "count": 0,
-        "subcount": 125,
+        "subcount": 144,
         "typeReward": 1,
-        "renderId": "img_28700.png"
+        "renderId": "img_28712.png"
     },
     {
         "id": 31,
@@ -386,12 +385,12 @@
     },
     {
         "id": 32,
-        "name": "20000 Р",
-        "description": "20000 Р",
+        "name": "30000 Р",
+        "description": "30000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 20000,
+        "count": 30000,
         "typeReward": 0
     },
     {
@@ -406,23 +405,24 @@
     },
     {
         "id": 34,
-        "name": "X15 ПЫЛЬ",
-        "description": "X15 ПЫЛЬ",
+        "name": "X10 ПЫЛЬ",
+        "description": "X10 ПЫЛЬ",
         "rarity": 1,
         "typeId": 21,
         "awardId": 0,
-        "count": 15,
+        "count": 10,
         "typeReward": 0
     },
     {
         "id": 35,
-        "name": "ЕЖЕДНЕВНЫЙ X1",
-        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
-        "rarity": 2,
-        "typeId": 4,
-        "awardId": 1,
-        "count": 1,
-        "typeReward": 0
+        "name": "Мечта",
+        "description": "Вязаная Мечта",
+        "rarity": 4,
+        "typeId": 11,
+        "awardId": 134,
+        "count": 5500067,
+        "typeReward": 1,
+        "renderId": "img_5500067.png"
     },
     {
         "id": 36,
@@ -436,12 +436,12 @@
     },
     {
         "id": 37,
-        "name": "20000 Р",
-        "description": "20000 Р",
+        "name": "30000 Р",
+        "description": "30000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 20000,
+        "count": 30000,
         "typeReward": 0
     },
     {
@@ -466,14 +466,14 @@
     },
     {
         "id": 40,
-        "name": "Марк",
-        "description": "Марк Опытный",
+        "name": "Шторм",
+        "description": "Шторм Атлетичный",
         "rarity": 4,
         "typeId": 11,
         "awardId": 134,
-        "count": 5500052,
+        "count": 5500066,
         "typeReward": 1,
-        "renderId": "img_5500052.png"
+        "renderId": "img_5500066.png"
     },
     {
         "id": 41,
@@ -489,12 +489,12 @@
     },
     {
         "id": 42,
-        "name": "20000 Р",
-        "description": "20000 Р",
+        "name": "40000 Р",
+        "description": "40000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 20000,
+        "count": 40000,
         "typeReward": 0
     },
     {
@@ -509,23 +509,24 @@
     },
     {
         "id": 44,
-        "name": "X15 ПЫЛЬ",
-        "description": "X15 ПЫЛЬ",
+        "name": "X10 ПЫЛЬ",
+        "description": "X10 ПЫЛЬ",
         "rarity": 1,
         "typeId": 21,
         "awardId": 0,
-        "count": 15,
+        "count": 10,
         "typeReward": 0
     },
     {
         "id": 45,
-        "name": "БОМЖА X2",
-        "description": "КЕЙС БОМЖА X2",
-        "rarity": 2,
-        "typeId": 4,
-        "awardId": 2,
-        "count": 2,
-        "typeReward": 1
+        "name": "Трость",
+        "description": "Новогодняя трость",
+        "rarity": 4,
+        "typeId": 11,
+        "awardId": 1047,
+        "count": 1,
+        "typeReward": 1,
+        "renderId": "img_100102.png"
     },
     {
         "id": 46,
@@ -539,12 +540,12 @@
     },
     {
         "id": 47,
-        "name": "20000 Р",
-        "description": "20000 Р",
+        "name": "40000 Р",
+        "description": "40000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 20000,
+        "count": 40000,
         "typeReward": 0
     },
     {
@@ -569,14 +570,14 @@
     },
     {
         "id": 50,
-        "name": "Крылья",
-        "description": "Крылья Дьявола",
+        "name": "Сова",
+        "description": "Снежная сова на плечо",
         "rarity": 4,
         "typeId": 11,
-        "awardId": 1026,
+        "awardId": 1048,
         "count": 1,
         "typeReward": 1,
-        "renderId": "img_100068.png"
+        "renderId": "img_100103.png"
     },
     {
         "id": 51,
@@ -592,12 +593,12 @@
     },
     {
         "id": 52,
-        "name": "20000 Р",
-        "description": "20000 Р",
+        "name": "50000 Р",
+        "description": "50000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 20000,
+        "count": 50000,
         "typeReward": 0
     },
     {
@@ -612,21 +613,21 @@
     },
     {
         "id": 54,
-        "name": "X20 ПЫЛЬ",
-        "description": "X20 ПЫЛЬ",
+        "name": "X10 ПЫЛЬ",
+        "description": "X10 ПЫЛЬ",
         "rarity": 2,
         "typeId": 21,
         "awardId": 0,
-        "count": 20,
+        "count": 10,
         "typeReward": 0
     },
     {
         "id": 55,
-        "name": "СТАНДАРТНЫЙ X1",
-        "description": "СТАНДАРТНЫЙ КЕЙС X1",
+        "name": "КЕЙС: ЗАЩИТНИКА X1",
+        "description": "КЕЙС: ЗАЩИТНИКА X1",
         "rarity": 4,
         "typeId": 4,
-        "awardId": 3,
+        "awardId": 19,
         "count": 1,
         "typeReward": 1
     },
@@ -642,12 +643,12 @@
     },
     {
         "id": 57,
-        "name": "20000 Р",
-        "description": "20000 Р",
+        "name": "50000 Р",
+        "description": "50000 Р",
         "rarity": 2,
         "typeId": 2,
         "awardId": 0,
-        "count": 20000,
+        "count": 50000,
         "typeReward": 0
     },
     {
@@ -672,26 +673,26 @@
     },
     {
         "id": 60,
-        "name": "Mercedes-Benz SL65 AMG",
-        "nameStore": "SL65",
-        "description": "Mercedes-Benz SL65 AMG",
-        "descriptionStore": "SL65",
+        "name": "BMW M8 Competition",
+        "nameStore": "Boomer Сomp 8",
+        "description": "BMW M8 Competition Coupe",
+        "descriptionStore": "Boomer Сomp 8",
         "rarity": 5,
         "typeId": 5,
-        "awardId": 28701,
+        "awardId": 28713,
         "count": 0,
-        "subcount": 126,
+        "subcount": 145,
         "typeReward": 1,
-        "renderId": "img_28701.png"
+        "renderId": "img_28713.png"
     },
     {
         "id": 61,
-        "name": "10000 Р",
-        "description": "10000 Р",
+        "name": "20000 Р",
+        "description": "20000 Р",
         "rarity": 1,
         "typeId": 2,
         "awardId": 0,
-        "count": 10000,
+        "count": 20000,
         "typeReward": 0
     }
   ],
@@ -708,12 +709,12 @@
     },
     {
         "id": 2,
-        "name": "5000 Р",
-        "description": "5000 Р",
+        "name": "2500 Р",
+        "description": "2500 Р",
         "rarity": 1,
         "typeId": 2,
         "awardId": 0,
-        "count": 5000,
+        "count": 2500,
         "typeReward": 0
     },
     {
@@ -728,12 +729,12 @@
     },
     {
         "id": 4,
-        "name": "X10 ПЫЛЬ",
-        "description": "X10 ПЫЛЬ",
+        "name": "X5 ПЫЛЬ",
+        "description": "X5 ПЫЛЬ",
         "rarity": 1,
         "typeId": 21,
         "awardId": 0,
-        "count": 10,
+        "count": 5,
         "typeReward": 0
     },
     {
@@ -758,12 +759,12 @@
     },
     {
         "id": 7,
-        "name": "5000 Р",
-        "description": "5000 Р",
+        "name": "2500 Р",
+        "description": "2500 Р",
         "rarity": 1,
         "typeId": 2,
         "awardId": 0,
-        "count": 5000,
+        "count": 2500,
         "typeReward": 0
     },
     {
@@ -788,14 +789,14 @@
     },
     {
         "id": 10,
-        "name": "Кепка",
-        "description": "Кепка Блогера",
+        "name": "Голова",
+        "description": "Голова Пингвин",
         "rarity": 4,
         "typeId": 11,
-        "awardId": 1023,
+        "awardId": 1046,
         "count": 1,
         "typeReward": 1,
-        "renderId": "img_100065.png"
+        "renderId": "img_100101.png"
     },
     {
         "id": 11,
@@ -811,12 +812,12 @@
     },
     {
         "id": 12,
-        "name": "5000 Р",
-        "description": "5000 Р",
+        "name": "2500 Р",
+        "description": "2500 Р",
         "rarity": 1,
         "typeId": 2,
         "awardId": 0,
-        "count": 5000,
+        "count": 2500,
         "typeReward": 0
     },
     {
@@ -993,14 +994,14 @@
     },
     {
         "id": 30,
-        "name": "Лиза",
-        "description": "Лиза",
+        "name": "Серафима",
+        "description": "Бабушка Серафима",
         "rarity": 4,
         "typeId": 11,
         "awardId": 134,
-        "count": 5500051,
+        "count": 5500065,
         "typeReward": 1,
-        "renderId": "img_5500051.png"
+        "renderId": "img_5500065.png"
     },
     {
         "id": 31,
@@ -1138,12 +1139,12 @@
     },
     {
         "id": 44,
-        "name": "X10 ПЫЛЬ",
-        "description": "X10 ПЫЛЬ",
+        "name": "X5 ПЫЛЬ",
+        "description": "X5 ПЫЛЬ",
         "rarity": 1,
         "typeId": 21,
         "awardId": 0,
-        "count": 10,
+        "count": 5,
         "typeReward": 0
     },
     {
@@ -1168,22 +1169,22 @@
     },
     {
         "id": 47,
-        "name": "7500 Р",
-        "description": "7500 Р",
+        "name": "10000 Р",
+        "description": "10000 Р",
         "rarity": 1,
         "typeId": 2,
         "awardId": 0,
-        "count": 7500,
+        "count": 10000,
         "typeReward": 0
     },
     {
         "id": 48,
-        "name": "10 BC",
-        "description": "10 BC",
+        "name": "5 BC",
+        "description": "5 BC",
         "rarity": 2,
         "typeId": 3,
         "awardId": 0,
-        "count": 10,
+        "count": 5,
         "typeReward": 0
     },
     {
@@ -1198,14 +1199,13 @@
     },
     {
         "id": 50,
-        "name": "Лев",
-        "description": "Лев Пампкин",
-        "rarity": 4,
-        "typeId": 11,
-        "awardId": 134,
-        "count": 5500053,
-        "typeReward": 1,
-        "renderId": "img_5500053.png"
+        "name": "БОМЖА X2",
+        "description": "КЕЙС БОМЖА X2",
+        "rarity": 2,
+        "typeId": 4,
+        "awardId": 2,
+        "count": 2,
+        "typeReward": 1
     },
     {
         "id": 51,
@@ -1241,12 +1241,12 @@
     },
     {
         "id": 54,
-        "name": "X10 ПЫЛЬ",
-        "description": "X10 ПЫЛЬ",
+        "name": "X5 ПЫЛЬ",
+        "description": "X5 ПЫЛЬ",
         "rarity": 1,
         "typeId": 21,
         "awardId": 0,
-        "count": 10,
+        "count": 5,
         "typeReward": 0
     },
     {
@@ -1301,17 +1301,17 @@
     },
     {
         "id": 60,
-        "name": "Dodge Charger R/T 1969",
-        "nameStore": "Charger RT 1969",
-        "description": "Dodge Charger R/T 1969",
-        "descriptionStore": "Charger RT 1969",
+        "name": "Fiat mini 500",
+        "nameStore": "Fia Little 500",
+        "description": "Fiat mini 500",
+        "descriptionStore": "Fia Little 500",
         "rarity": 5,
         "typeId": 5,
-        "awardId": 28702,
+        "awardId": 28714,
         "count": 0,
-        "subcount": 127,
+        "subcount": 146,
         "typeReward": 1,
-        "renderId": "img_28702.png"
+        "renderId": "img_28714.png"
     },
     {
         "id": 61,

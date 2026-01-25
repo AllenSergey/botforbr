@@ -140,6 +140,17 @@
                         </div>
                     </div>
                     <div>
+                        {% if (broadcast.status == 'sending' or broadcast.status == 'draft') and stats.pending > 0 %}
+                        <form method="post" action="/broadcasts/{{ broadcast.id }}/resume" style="display: inline;" 
+                              onsubmit="return confirm('Возобновить отправку рассылки? Осталось {{ stats.pending }} пользователей.');">
+                            <button type="submit" class="btn btn-primary">▶️ Возобновить отправку</button>
+                        </form>
+                        {% elif broadcast.status == 'sending' and stats.pending == 0 and stats.total > 0 %}
+                        <form method="post" action="/broadcasts/{{ broadcast.id }}/resume" style="display: inline;" 
+                              onsubmit="return confirm('Возобновить отправку рассылки?');">
+                            <button type="submit" class="btn btn-primary">▶️ Возобновить отправку</button>
+                        </form>
+                        {% endif %}
                         <form method="post" action="/broadcasts/delete/{{ broadcast.id }}" style="display: inline;" 
                               onsubmit="return confirm('Вы уверены, что хотите удалить эту рассылку?');">
                             <button type="submit" class="btn btn-delete">🗑️ Удалить</button>
@@ -184,7 +195,13 @@
             </div>
 
             <div class="detail-card">
-                <h2>Статусы по пользователям</h2>
+                <h2>Статусы по пользователям 
+                    {% if total_users %}
+                    <span style="font-size: 14px; font-weight: normal; color: #666;">
+                        (Всего: {{ total_users }}, показано: {{ (page - 1) * per_page + 1 }}-{% if page * per_page > total_users %}{{ total_users }}{% else %}{{ page * per_page }}{% endif %})
+                    </span>
+                    {% endif %}
+                </h2>
                 {% if users_status %}
                 <table class="users-table">
                     <thead>
@@ -218,6 +235,25 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                
+                {% if total_pages > 1 %}
+                <div style="margin-top: 20px; text-align: center;">
+                    <div style="display: inline-block;">
+                        {% if page > 1 %}
+                        <a href="/broadcasts/{{ broadcast.id }}?page={{ page - 1 }}" class="btn btn-small" style="margin-right: 10px;">◀️ Назад</a>
+                        {% endif %}
+                        
+                        <span style="margin: 0 15px;">
+                            Страница {{ page }} из {{ total_pages }}
+                        </span>
+                        
+                        {% if page < total_pages %}
+                        <a href="/broadcasts/{{ broadcast.id }}?page={{ page + 1 }}" class="btn btn-small" style="margin-left: 10px;">Вперёд ▶️</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
                 {% else %}
                 <p>Нет данных о статусах пользователей.</p>
                 {% endif %}

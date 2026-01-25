@@ -1,0 +1,1570 @@
+﻿{
+    "introCinematicId": "cinematic_hallo-1.mp4",
+    "gpsBtnText": "Новогоднее чудо",
+    "gpsBtnCoords": [
+        -1357.69, -318.39, 257.77
+    ],
+    "greenZone": {
+        "coords": [
+            -1382.75, -270.95, 219.45, 225.0
+        ],
+        "radius": 200
+    },    
+    "offloadZone": {
+    "coords": [
+        [-1434.70, -249.80, -1370.15, -284.90],
+        [-1463.05, -284.50, -1320.85, -428.25],
+        [-1321.00, -402.75, -1261.50, -317.65]
+        ],
+        "colorQA": "#ffc700",
+        "message": "Автомобиль был выгружен. Воспользуйтесь парковкой для загрузки."
+    },
+    "currencyText": {
+        "currencyText1": "Новогоднее чудо",
+        "currencyText2": "Праздничные звезды"
+    },
+    "hub": {
+        "npcHubId": 5500069,
+        "npcHubCoords": [
+        -1358.84, -317.67, 257.77, 234
+        ],
+        "npcHubName": "{FFFF00}Полярник Клаус\n{FFFFFF}Подойдите для {FFFF00}взаимодействия",
+        "npcHubCameraPos": {
+            "StartPos": [
+                -1356.578491, -322.281158, 260.00
+            ],
+            "StartLookAt": [
+                -1358.175781, -317.902587, 257.768646
+            ]
+        },
+        "npcHubDialog": [
+            {
+                "id": 1,
+                "title": "NPC",
+                "description": "Впереди еще много праздничных испытаний и приключений! Не боишься вернуться к прохождению события <font color='#ffc700'>Новогоднее чудо</font>?",
+                "speaker": {
+                    "type": "npc",
+                    "skin": 5500069
+                },
+                "sound": "Event/santa_int-001.ogg",
+                "buttons": [
+                    {
+                    "name": "Начать",
+                    "color": 1
+                    },
+                    {
+                    "name": "Закрыть",
+                    "color": 3
+                    }
+                ],
+                "is_last": true
+            },
+            {
+                "id": 2,
+                "title": "NPC",
+                "description": "Тебе удалось пройти весь сюжет до конца! Новый год спасен, зло наказано, а заветные желания героев сбылись! Поздравляю!",
+                "speaker": {
+                    "type": "npc",
+                    "skin": 5500069
+                },
+                "sound": "Event/santa_int-002.ogg",
+                "buttons": [
+                    {
+                    "name": "Завершить",
+                    "color": 3
+                    }
+                ],
+                "is_last": true
+            }
+        ]
+    },
+    "spawn": {
+        "npcSpawnId": 5500068,
+        "npcSpawnCoords": [
+            [
+                -2677.03,
+                1975.19,
+                4.56,
+                336.14
+            ],
+            [
+                2748.614,
+                -2434.04,
+                21.781,
+                83.31
+            ],
+            [
+                824.2478,
+                779.9888,
+                13.1397,
+                248.2005
+            ],
+            [
+                -2416.5244,
+                189.2349,
+                26.0951,
+                0.5719
+            ],
+            [
+                1815.92, 
+                2505.65, 
+                14.68, 
+                38.0
+            ],
+            [
+                -2168.93, 
+                1565.15, 
+                9.88, 
+                258.0
+            ]
+        ]
+    },
+    "npcSpawnName": "Событие - {FFFF00}Новогоднее чудо\n{FFFFFF}Подойдите для {FFFF00}взаимодействия",
+    "npcSpawnCameraPos": {
+        "StartPos": [
+            -1347.674192, 
+            -331.451049, 
+            259.00
+        ],
+        "StartLookAt": [
+            -1357.452880,
+            -319.255767,
+            258.00
+        ]
+    },
+    "npcSpawnDialogDSM": "Приветствую, {FFFF00}%s{FFFFFF},\nТебе доступно новое событие - {FFFF00}Новогоднее чудо{FFFFFF},\n{FFFFFF}Новый год в опасности! И только ты можешь спасти его! Тебя ждут веселые и опасные приключения. Проведи этот праздник с нами!\n\n{FFFF00}Также доступно:\n{FFFF00}- Новогоднее чудо:{FFFFFF} Собирай {FFFF00}Праздничные звезды{FFFFFF}, наряжай {FFFF00}елку{FFFFFF} и получай крутые{FFFF00} награды.\n{FFFF00}- Мини игры: {FFFFFF} Парад Гонок и Ледовый Мост.\n{FFFF00}- Кейс События:{FFFFFF} Основателя \n{FFFF00} - Календарь События:{FFFFFF} Новогоднее чудо.\n{FFFF00}- Новый сезон BLACK PASS.{FFFFFF}\n{FFFF00}- Активность{FFFFFF} Возвращение Иллюзии.\n\n{FFFF00}| {FFFFFF}Нажми {FFFF00}'Отметить'{FFFFFF} для отметки местоположения {FFFF00}локации",   
+    "npcSpawnDialogDSMSound": "Event/snezhana_int-003.ogg",
+    "npcSpawnDialog": [
+        {
+            "id": 1,
+            "title": "NPC",
+            "description": "Хочешь, чтобы твои заветные желания исполнились? Тебя ждут веселые и опасные приключения! Вперед!",
+            "speaker": {
+            "type": "npc",
+            "skin": 5500068
+            },
+            "sound": "Event/snezhana_int-001.ogg",
+            "buttons": [
+            {
+                "name": "Далее",
+                "color": 1
+            }
+            ],
+            "is_last": true
+        },
+        {
+            "id": 2,
+            "title": "NPC",
+            "description": "Запасайся горячим какао и удачей, собирай <font color='#ffc700'>'Праздничные звезды'</font> и создавай <font color='#ffc700'>зимнее чудо</font>!<br>Этот Новый год запомнится тебе надолго!<br>Готов?!",
+            "speaker": {
+            "type": "npc",
+            "skin": 5500068
+            },
+            "sound": "Event/snezhana_int-002.ogg",
+            "buttons": [
+            {
+                "name": "Начать",
+                "color": 1
+            },
+            {
+                "name": "Завершить",
+                "color": 3
+            }
+            ],
+            "is_last": true
+        }
+    ],
+    "returnHint": {
+        "header": "Кажется Вы забыли!",
+        "text": "Предлагаем Вам вернуться к прохождению сюжета события.",
+        "btnText": "Начать"
+    },
+    "hubAutoCoords": [
+        {
+            "id": 28716,
+            "vinyl": "remapttbody62",
+            "color": [
+                1,
+                36
+            ],
+            "bodykit": [2079, 2080, 2081, 2082, 2083, 2084],
+            "coords": [
+                -1296.07, 
+                -328.335, 
+                265.121, 
+                0.0, 
+                0.0, 
+                60.98
+            ],
+            "collisionObjectModelId": 33645,
+            "collisionObjectPosition": [-1296.07, -328.335, 265.121, 0.0, 0.0, 0.0]
+        },
+        {
+            "id": 28717,
+            "vinyl": "remapttbody63",
+            "color": [
+                1,
+                11
+            ],
+            "bodykit": [2089, 2091, 2092, 2093, 2095, 2096, 2097],
+            "coords": [
+                -1294.79, 
+                -334.124, 
+                263.439, 
+                0.0, 
+                0.0, 
+                165.121
+            ],
+            "collisionObjectModelId": 33643,
+            "collisionObjectPosition": [-1294.79, -334.124, 263.439, 0.0, 0.0, 0.0]
+        },
+        {
+            "id": 28719,
+            "vinyl": "remapttbody65",
+            "color": [
+                1,
+                36
+            ],
+            "bodykit": [2114, 2115, 2116, 2117, 2118],
+            "coords": [
+                -1301.35, 
+                -330.001, 
+                263.583, 
+                0.0, 
+                0.0, 
+                129.701
+            ],
+            "collisionObjectModelId": 33644,
+            "collisionObjectPosition": [-1301.35, -330.001, 263.583, 0.0, 0.0, 0.0]
+        },
+        {
+            "id": 28713,
+            "vinyl": "remapssbody94",
+            "color": [
+                1,
+                50
+            ],
+            "bodykit": [2056, 2058, 2059, 2060, 2062, 2063],
+            "coords": [
+                -1305.71, 
+                -334.552, 
+                261.666, 
+                0.0, 
+                0.0, 
+                -153.923
+            ],
+            "collisionObjectModelId": 33646,
+            "collisionObjectPosition": [-1305.71, -334.552, 261.666, 0.0, 0.0, 0.0]
+        }
+    ],
+    "mapAwardPoints": [],
+    "whisperAwards": [],
+    "Properties": [
+        {
+        "eventId": 5,
+        "miniGamesId": [1,2,3,4],
+        "dates": [1764554400, 1768442400],
+        "questOpenDate": 1766628000,
+        "color": "#2F6306",
+        "color2": "#2F6306",
+        "name": "НОВОГОДНЕЕ ЧУДО",
+        "bgImage": "bg_event.png",
+        "icMenuImage": "ic_menu_event.png",
+        "icImage": "ic_event.png",
+        "bpOfferImage": "img_bpofferimage.png",
+        "bpMultiplier": 2,
+        "bpLimit": 2000,
+        "lastChanceImage": "img_lvlofferimage.png",
+        "offerImage": "img_offerimage.png",
+        "offerCost": 239,
+        "offerValue": 1000,
+        "eventCurrencyId": 23,
+        "eventCurrencyOfferName": "Праздничных звезд",
+        "entryStartPos": [-1569.56, 1112.02, 1.78],
+        "entryStartLookAt": [-1604.15, 1072.7, 1.45]
+    }
+    ],
+    "Settings": [
+    {
+            "id": 1,
+            "name": "ПРАЗДНИЧНАЯ ЕЛЬ",
+            "icImage": "ic_event.svg",
+            "objectGrades": [
+                0,
+                25,
+                50
+            ],
+            "objectImages": [
+                "img_event_grade_1.png",
+                "img_event_grade_2.png",
+                "img_event_grade_3.png"
+            ]
+        },
+        {
+            "id": 2,
+            "name": "ЗАДАНИЯ",
+            "icImage": "ic_checklist.svg",
+            "objectImages": [
+                "img_daily_tasks.png",
+                "img_unique_tasks.png"
+            ]
+        },
+        {
+            "id": 3,
+            "name": "РЕЙТИНГ",
+            "icImage": "ic_reward.svg",
+            "objectImages": [
+                "bg_rating_event.png"
+            ]
+        },
+        {
+            "id": 4,
+            "name": "МИНИ ИГРЫ",
+            "icImage": "ic_game.svg",
+            "objectImages": [
+                "img_minigame_0.png",
+                "img_minigame_1.png"
+            ]
+        }
+],
+    "EventLevel": [
+    {
+        "id": 1,
+        "cost": 1000,
+        "name": "5 BC",
+        "description": "5 BC",
+        "rarity": 1,
+        "typeId": 3,
+        "internalId": 0,
+        "count": 5
+    },
+    {
+        "id": 2,
+        "cost": 1150,
+        "name": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "description": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "rarity": 4,
+        "typeId": 11,
+        "internalId": 1061,
+        "count": 1,
+        "imageName": "img_event_res_craft_ny25.png"
+    },
+    {
+        "id": 3,
+        "cost": 1300,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 4,
+        "cost": 1450,
+        "name": "X10 ПЫЛЬ",
+        "description": "X10 ПЫЛЬ",
+        "rarity": 1,
+        "typeId": 21,
+        "internalId": 0,
+        "count": 10
+    },
+    {
+        "id": 5,
+        "cost": 1600,
+        "name": "БОМЖА X1",
+        "description": "КЕЙС БОМЖА X1",
+        "rarity": 2,
+        "typeId": 4,
+        "internalId": 2,
+        "count": 1,
+        "typeReward": 1
+    },
+    {
+        "id": 6,
+        "cost": 1750,
+        "name": "БИЛЕТ",
+        "description": "ВОЗВРАЩЕНИЕ ИЛЛЮЗИИ",
+        "rarity": 3,
+        "typeId": 11,
+        "internalId": 1035,
+        "count": 1,
+        "imageName": "img_ticket_newyear_2026.png"
+    },
+    {
+        "id": 7,
+        "cost": 1900,
+        "name": "10 000 Р",
+        "description": "10 000 Р",
+        "rarity": 2,
+        "typeId": 2,
+        "internalId": 0,
+        "count": 10000
+    },
+    {
+        "id": 8,
+        "cost": 2050,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 9,
+        "cost": 2200,
+        "name": "ЕЖЕДНЕВНЫЙ X1",
+        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
+        "rarity": 1,
+        "typeId": 4,
+        "internalId": 1,
+        "count": 1
+    },
+    {
+        "id": 10,
+        "cost": 2350,
+        "name": "Голова Снеговичок",
+        "description": "Голова Снеговичок",
+        "rarity": 4,
+        "typeId": 11,
+        "internalId": 1050,
+        "count": 1,
+        "typeReward": 1,
+        "imageName": "img_100105.png"
+    },
+    {
+        "id": 11,
+        "cost": 2500,
+        "name": "5 BC",
+        "description": "5 BC",
+        "rarity": 2,
+        "typeId": 3,
+        "internalId": 0,
+        "count": 5
+    },
+    {
+        "id": 12,
+        "cost": 2650,
+        "name": "5 EXP",
+        "description": "5 EXP",
+        "rarity": 2,
+        "typeId": 1,
+        "internalId": 0,
+        "count": 5
+    },
+    {
+        "id": 13,
+        "cost": 2800,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 14,
+        "cost": 2950,
+        "name": "X10 ПЫЛЬ",
+        "description": "X10 ПЫЛЬ",
+        "rarity": 1,
+        "typeId": 21,
+        "internalId": 0,
+        "count": 10
+    },
+    {
+        "id": 15,
+        "cost": 3100,
+        "name": "БОМЖА X1",
+        "description": "КЕЙС БОМЖА X1",
+        "rarity": 2,
+        "typeId": 4,
+        "internalId": 2,
+        "count": 1,
+        "typeReward": 1
+    },
+    {
+        "id": 16,
+        "cost": 3250,
+        "name": "БИЛЕТ",
+        "description": "ВОЗВРАЩЕНИЕ ИЛЛЮЗИИ",
+        "rarity": 3,
+        "typeId": 11,
+        "internalId": 1035,
+        "count": 1,
+        "imageName": "img_ticket_newyear_2026.png"
+    },
+    {
+        "id": 17,
+        "cost": 3400,
+        "name": "20 000 Р",
+        "description": "20 000 Р",
+        "rarity": 2,
+        "typeId": 2,
+        "internalId": 0,
+        "count": 20000
+    },
+    {
+        "id": 18,
+        "cost": 3550,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 19,
+        "cost": 3700,
+        "name": "ЕЖЕДНЕВНЫЙ X1",
+        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
+        "rarity": 1,
+        "typeId": 4,
+        "internalId": 1,
+        "count": 1
+    },
+    {
+        "id": 20,
+        "cost": 3850,
+        "name": "БОМЖА X2",
+        "description": "КЕЙС БОМЖА X2",
+        "rarity": 2,
+        "typeId": 4,
+        "internalId": 2,
+        "count": 2,
+        "typeReward": 1
+    },
+    {
+        "id": 21,
+        "cost": 4000,
+        "name": "10 BC",
+        "description": "10 BC",
+        "rarity": 2,
+        "typeId": 3,
+        "internalId": 0,
+        "count": 10
+    },
+    {
+        "id": 22,
+        "cost": 4200,
+        "name": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "description": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "rarity": 4,
+        "typeId": 11,
+        "internalId": 1061,
+        "count": 1,
+        "imageName": "img_event_res_craft_ny25.png"
+    },
+    {
+        "id": 23,
+        "cost": 4400,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 24,
+        "cost": 4600,
+        "name": "X15 ПЫЛЬ",
+        "description": "X15 ПЫЛЬ",
+        "rarity": 1,
+        "typeId": 21,
+        "internalId": 0,
+        "count": 15
+    },
+    {
+        "id": 25,
+        "cost": 4800,
+        "name": "СТАНДАРТНЫЙ ",
+        "description": "СТАНДАРТНЫЙ КЕЙС",
+        "rarity": 4,
+        "typeId": 4,
+        "internalId": 3,
+        "count": 1,
+        "typeReward": 1
+    },
+    {
+        "id": 26,
+        "cost": 5000,
+        "name": "БИЛЕТ",
+        "description": "ВОЗВРАЩЕНИЕ ИЛЛЮЗИИ",
+        "rarity": 3,
+        "typeId": 11,
+        "internalId": 1035,
+        "count": 1,
+        "imageName": "img_ticket_newyear_2026.png."
+    },
+    {
+        "id": 27,
+        "cost": 5200,
+        "name": "30 000 Р",
+        "description": "30 000 Р",
+        "rarity": 2,
+        "typeId": 2,
+        "internalId": 0,
+        "count": 30000
+    },
+    {
+        "id": 28,
+        "cost": 5400,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 29,
+        "cost": 5600,
+        "name": "ЕЖЕДНЕВНЫЙ X1",
+        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
+        "rarity": 1,
+        "typeId": 4,
+        "internalId": 1,
+        "count": 1
+    },
+    {
+        "id": 30,
+        "cost": 5850,
+        "name": "Снежана",
+        "description": "Снежана",
+        "rarity": 4,
+        "typeId": 11,
+        "internalId": 134,
+        "count": 5500068,
+        "typeReward": 1,
+        "imageName": "img_5500068.png"
+    },
+    {
+        "id": 31,
+        "cost": 6100,
+        "name": "10 BC",
+        "description": "10 BC",
+        "rarity": 2,
+        "typeId": 3,
+        "internalId": 0,
+        "count": 10
+    },
+    {
+        "id": 32,
+        "cost": 6350,
+        "name": "5 EXP",
+        "description": "5 EXP",
+        "rarity": 2,
+        "typeId": 1,
+        "internalId": 0,
+        "count": 5
+    },
+    {
+        "id": 33,
+        "cost": 6600,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 34,
+        "cost": 6850,
+        "name": "X15 ПЫЛЬ",
+        "description": "X15 ПЫЛЬ",
+        "rarity": 1,
+        "typeId": 21,
+        "internalId": 0,
+        "count": 15
+    },
+    {
+        "id": 35,
+        "cost": 7100,
+        "name": "КЕЙС: ОСНОВАТЕЛЯ Х1",
+        "description": "КЕЙС: ОСНОВАТЕЛЯ Х1",
+        "rarity": 4,
+        "typeId": 4,
+        "internalId": 18,
+        "count": 1,
+        "typeReward": 1
+    },
+    {
+        "id": 36,
+        "cost": 7400,
+        "name": "БИЛЕТ",
+        "description": "ВОЗВРАЩЕНИЕ ИЛЛЮЗИИ",
+        "rarity": 3,
+        "typeId": 11,
+        "internalId": 1035,
+        "count": 1,
+        "imageName": "img_ticket_newyear_2026.png"
+    },
+    {
+        "id": 37,
+        "cost": 7700,
+        "name": "40 000 Р",
+        "description": "40 000 Р",
+        "rarity": 2,
+        "typeId": 2,
+        "internalId": 0,
+        "count": 40000
+    },
+    {
+        "id": 38,
+        "cost": 8000,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 39,
+        "cost": 8300,
+        "name": "ЕЖЕДНЕВНЫЙ X1",
+        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
+        "rarity": 1,
+        "typeId": 4,
+        "internalId": 1,
+        "count": 1
+    },
+    {
+        "id": 40,
+        "cost": 8600,
+        "name": "Голова Щелкунчик",
+        "description": "Голова Щелкунчик",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 1051,
+        "count": 1,
+        "typeReward": 1,
+        "imageName": "img_100106.png"
+    },
+    {
+        "id": 41,
+        "cost": 8900,
+        "name": "10 BC",
+        "description": "10 BC",
+        "rarity": 2,
+        "typeId": 3,
+        "internalId": 0,
+        "count": 10
+    },
+    {
+        "id": 42,
+        "cost": 9200,
+        "name": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "description": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "rarity": 4,
+        "typeId": 11,
+        "internalId": 1061,
+        "count": 1,
+        "imageName": "img_event_res_craft_ny25.png"
+    },
+    {
+        "id": 43,
+        "cost": 9500,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 44,
+        "cost": 9800,
+        "name": "X20 ПЫЛЬ",
+        "description": "X20 ПЫЛЬ",
+        "rarity": 1,
+        "typeId": 21,
+        "internalId": 0,
+        "count": 20
+    },
+    {
+        "id": 45,
+        "cost": 10100,
+        "name": "КЕЙС: ОСНОВАТЕЛЯ Х1",
+        "description": "КЕЙС: ОСНОВАТЕЛЯ Х1",
+        "rarity": 4,
+        "typeId": 4,
+        "internalId": 18,
+        "count": 1,
+        "typeReward": 1
+    },
+    {
+        "id": 46,
+        "cost": 10450,
+        "name": "БИЛЕТ",
+        "description": "ВОЗВРАЩЕНИЕ ИЛЛЮЗИИ",
+        "rarity": 3,
+        "typeId": 11,
+        "internalId": 1035,
+        "count": 1,
+        "imageName": "img_ticket_newyear_2026.png"
+    },
+    {
+        "id": 47,
+        "cost": 10800,
+        "name": "300 000 Р",
+        "description": "300 000 Р",
+        "rarity": 2,
+        "typeId": 2,
+        "internalId": 0,
+        "count": 300000
+    },
+    {
+        "id": 48,
+        "cost": 11150,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 49,
+        "cost": 11500,
+        "name": "ЕЖЕДНЕВНЫЙ X1",
+        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
+        "rarity": 1,
+        "typeId": 4,
+        "internalId": 1,
+        "count": 1
+    },
+    {
+        "id": 50,
+        "cost": 12000,
+        "name": "КЕЙС: ЗАЩИТНИКА Х1",
+        "description": "КЕЙС: ЗАЩИТНИКА Х1",
+        "rarity": 4,
+        "typeId": 4,
+        "internalId": 19,
+        "count": 1,
+        "typeReward": 1
+    },
+    {
+        "id": 51,
+        "cost": 12500,
+        "name": "10 BC",
+        "description": "10 BC",
+        "rarity": 2,
+        "typeId": 3,
+        "internalId": 0,
+        "count": 10
+    },
+    {
+        "id": 52,
+        "cost": 13000,
+        "name": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "description": "ПРАЗДНИЧНАЯ ЭНЕРГИЯ",
+        "rarity": 4,
+        "typeId": 11,
+        "internalId": 1061,
+        "count": 1,
+        "imageName": "img_event_res_craft_ny25.png"
+    },
+    {
+        "id": 53,
+        "cost": 13500,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 54,
+        "cost": 14000,
+        "name": "X20 ПЫЛЬ",
+        "description": "X20 ПЫЛЬ",
+        "rarity": 1,
+        "typeId": 21,
+        "internalId": 0,
+        "count": 20
+    },
+    {
+        "id": 55,
+        "cost": 14500,
+        "name": "ОСОБЫЙ КЕЙС",
+        "description": "ОСОБЫЙ КЕЙС",
+        "rarity": 5,
+        "typeId": 4,
+        "internalId": 5,
+        "count": 1,
+        "typeReward": 1
+    },
+    {
+        "id": 56,
+        "cost": 15250,
+        "name": "БИЛЕТ",
+        "description": "ВОЗВРАЩЕНИЕ ИЛЛЮЗИИ",
+        "rarity": 3,
+        "typeId": 11,
+        "internalId": 1035,
+        "count": 1,
+        "imageName": "img_ticket_newyear_2026.png"
+    },
+    {
+        "id": 57,
+        "cost": 16000,
+        "name": "1 000 000 Р",
+        "description": "1 000 000 Р",
+        "rarity": 3,
+        "typeId": 2,
+        "internalId": 0,
+        "count": 1000000
+    },
+    {
+        "id": 58,
+        "cost": 16750,
+        "name": "1000 BP EXP",
+        "description": "1000 BP EXP",
+        "rarity": 1,
+        "typeId": 10,
+        "internalId": 0,
+        "count": 1000
+    },
+    {
+        "id": 59,
+        "cost": 17500,
+        "name": "ЕЖЕДНЕВНЫЙ X1",
+        "description": "ЕЖЕДНЕВНЫЙ КЕЙС X1",
+        "rarity": 1,
+        "typeId": 4,
+        "internalId": 1,
+        "count": 1
+    },
+    {
+        "id": 60,
+        "cost": 18250,
+        "name": "Kenworth W900L",
+        "nameStore": "Kenwow 900L",
+        "description": "Kenworth W900L",
+        "descriptionStore": "Kenwow 900L",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28715,
+        "count": 0,
+        "typeReward": 1,
+        "imageName": "img_28715.png"
+    },
+    {
+        "id": 61,
+        "cost": 4900,
+        "name": "БИЛЕТ",
+        "description": "ВОЗВРАЩЕНИЕ ИЛЛЮЗИИ",
+        "rarity": 3,
+        "typeId": 11,
+        "internalId": 1035,
+        "count": 1,
+        "imageName": "img_ticket_newyear_2026.png"
+    }
+],
+    "LimitUpgrades": [
+        {
+            "id": 0,
+            "multEventRes": 1,
+            "limitEventRes": 1000
+        },
+        {
+            "id": 1,
+            "multEventRes": 1.1,
+            "limitEventRes": 1050,
+            "costSoft": 4900,
+            "eventResGift": 200
+        },
+        {
+            "id": 2,
+            "multEventRes": 1.2,
+            "limitEventRes": 1100,
+            "costSoft": 9900,
+            "eventResGift": 250
+        },
+        {
+            "id": 3,
+            "multEventRes": 1.3,
+            "limitEventRes": 1150,
+            "costSoft": 14900,
+            "eventResGift": 350
+        },
+        {
+            "id": 4,
+            "multEventRes": 1.4,
+            "limitEventRes": 1200,
+            "costSoft": 19900,
+            "eventResGift": 450
+        },
+        {
+            "id": 5,
+            "multEventRes": 1.5,
+            "limitEventRes": 1300,
+            "costSoft": 24900,
+            "eventResGift": 550
+        },
+        {
+            "id": 6,
+            "multEventRes": 1.6,
+            "limitEventRes": 1350,
+            "costSoft": 29900,
+            "eventResGift": 650
+        },
+        {
+            "id": 7,
+            "multEventRes": 1.7,
+            "limitEventRes": 1400,
+            "costSoft": 34900,
+            "eventResGift": 750
+        },
+        {
+            "id": 8,
+            "multEventRes": 1.8,
+            "limitEventRes": 1500,
+            "costSoft": 39900,
+            "eventResGift": 850
+        },
+        {
+            "id": 9,
+            "multEventRes": 1.9,
+            "limitEventRes": 1550,
+            "costSoft": 44900,
+            "eventResGift": 950
+        },
+        {
+            "id": 10,
+            "multEventRes": 2,
+            "limitEventRes": 1600,
+            "costSoft": 49900,
+            "eventResGift": 1050
+        },
+        {
+            "id": 11,
+            "multEventRes": 2.1,
+            "limitEventRes": 1700,
+            "costSoft": 54900,
+            "eventResGift": 1200
+        },
+        {
+            "id": 12,
+            "multEventRes": 2.2,
+            "limitEventRes": 1800,
+            "costSoft": 59900,
+            "eventResGift": 1300
+        },
+        {
+            "id": 13,
+            "multEventRes": 2.3,
+            "limitEventRes": 1850,
+            "costSoft": 64900,
+            "eventResGift": 1400
+        },
+        {
+            "id": 14,
+            "multEventRes": 2.4,
+            "limitEventRes": 1950,
+            "costSoft": 69900,
+            "eventResGift": 1550
+        },
+        {
+            "id": 15,
+            "multEventRes": 2.5,
+            "limitEventRes": 2050,
+            "costSoft": 74900,
+            "eventResGift": 1650
+        },
+        {
+            "id": 16,
+            "multEventRes": 2.6,
+            "limitEventRes": 2150,
+            "costSoft": 79900,
+            "eventResGift": 1800
+        },
+        {
+            "id": 17,
+            "multEventRes": 2.7,
+            "limitEventRes": 2250,
+            "costSoft": 84900,
+            "eventResGift": 1900
+        },
+        {
+            "id": 18,
+            "multEventRes": 2.8,
+            "limitEventRes": 2350,
+            "costSoft": 89900,
+            "eventResGift": 2050
+        },
+        {
+            "id": 19,
+            "multEventRes": 2.9,
+            "limitEventRes": 2450,
+            "costSoft": 94900,
+            "eventResGift": 2200
+        },
+        {
+            "id": 20,
+            "multEventRes": 3,
+            "limitEventRes": 2550,
+            "costSoft": 99900,
+            "eventResGift": 2350
+        },
+        {
+            "id": 21,
+            "multEventRes": 3.1,
+            "limitEventRes": 2700,
+            "costSoft": 104900,
+            "eventResGift": 2500
+        },
+        {
+            "id": 22,
+            "multEventRes": 3.2,
+            "limitEventRes": 2800,
+            "costSoft": 109900,
+            "eventResGift": 2650
+        },
+        {
+            "id": 23,
+            "multEventRes": 3.3,
+            "limitEventRes": 2950,
+            "costSoft": 114900,
+            "eventResGift": 2800
+        },
+        {
+            "id": 24,
+            "multEventRes": 3.4,
+            "limitEventRes": 3050,
+            "costSoft": 119900,
+            "eventResGift": 2950
+        },
+        {
+            "id": 25,
+            "multEventRes": 3.5,
+            "limitEventRes": 3200,
+            "costSoft": 124900,
+            "eventResGift": 3100
+        },
+        {
+            "id": 26,
+            "multEventRes": 3.6,
+            "limitEventRes": 3350,
+            "costSoft": 129900,
+            "eventResGift": 3300
+        },
+        {
+            "id": 27,
+            "multEventRes": 3.7,
+            "limitEventRes": 3500,
+            "costSoft": 134900,
+            "eventResGift": 3450
+        },
+        {
+            "id": 28,
+            "multEventRes": 3.8,
+            "limitEventRes": 3650,
+            "costSoft": 139900,
+            "eventResGift": 3650
+        },
+        {
+            "id": 29,
+            "multEventRes": 3.9,
+            "limitEventRes": 3850,
+            "costSoft": 144900,
+            "eventResGift": 3800
+        },
+        {
+            "id": 30,
+            "multEventRes": 4,
+            "limitEventRes": 4000,
+            "costSoft": 149900,
+            "eventResGift": 4000
+        }
+    ],
+    "RatingRewards": [
+    {
+        "id": 1,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 2,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 3,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 4,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 5,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 6,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 7,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 8,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 9,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 10,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 11,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 12,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 13,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 14,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 15,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 16,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 17,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 18,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 19,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    },
+    {
+        "id": 20,
+        "name": "Chevrolet Camaro 2026",
+        "nameStore": "Comaric 2026",
+        "rarity": 5,
+        "typeId": 5,
+        "internalId": 28716,
+        "count": 0,
+        "subCount": 129,
+        "imageName": "img_28716.png"
+    }
+],
+    "Tasks": [
+    {
+        "id": 1,
+        "typeId": 1,
+        "typeName": "Особое",
+        "description": "Прокачайте BlackPass до 10 уровня",
+        "requirementDescription": "Прокачено:",
+        "count": 10,
+        "award": 5000,
+        "typeBtn": 3
+    },
+    {
+        "id": 2,
+        "typeId": 1,
+        "typeName": "Особое",
+        "description": "Купите BlackPass",
+        "requirementDescription": "Куплено:",
+        "count": 1,
+        "award": 10000,
+        "typeBtn": 3
+    },
+    {
+        "id": 3,
+        "typeId": 1,
+        "typeName": "Особое",
+        "description": "Откройте 10 кейсов события",
+        "requirementDescription": "Открыто:",
+        "count": 10,
+        "award": 10000,
+        "typeBtn": 4
+    },
+    {
+        "id": 4,
+        "typeId": 1,
+        "typeName": "Особое",
+        "description": "Сыграйте в мини игры события 20 раз",
+        "requirementDescription": "Сыграно:",
+        "count": 20,
+        "award": 5000,
+        "typeBtn": 5
+    },
+    {
+        "id": 5,
+        "typeId": 1,
+        "typeName": "Особое",
+        "description": "Заработайте 50 000 Праздничных звезд",
+        "requirementDescription": "Заработано:",
+        "count": 50000,
+        "award": 5000,
+        "typeBtn": 5
+    },
+    {
+        "id": 6,
+        "typeId": 1,
+        "typeName": "Особое",
+        "description": "Потратьте 10 000 BC",
+        "requirementDescription": "Потрачено:",
+        "count": 10000,
+        "award": 10000,
+        "typeBtn": 2
+    },
+    {
+        "id": 7,
+        "typeId": 2,
+        "typeName": "Ежедневное",
+        "description": "Сыграйте в любую мини игру события 1 раз",
+        "requirementDescription": "Сыграно:",
+        "count": 1,
+        "award": 500,
+        "typeBtn": 5
+    },
+    {
+        "id": 8,
+        "typeId": 2,
+        "typeName": "Ежедневное",
+        "description": "Победите в мини игре Парад гонок 1 раз",
+        "requirementDescription": "Выполнено:",
+        "count": 1,
+        "award": 500,
+        "typeBtn": 5
+    },
+    {
+        "id": 9,
+        "typeId": 2,
+        "typeName": "Ежедневное",
+        "description": "Победите в мини игре Ледовые мосты 1 раз",
+        "requirementDescription": "Собрано:",
+        "count": 1,
+        "award": 500,
+        "typeBtn": 5
+    },
+    {
+        "id": 10,
+        "typeId": 2,
+        "typeName": "Ежедневное",
+        "description": "Прокачайте 1 уровень BLACK PASS",
+        "requirementDescription": "Прокачено:",
+        "count": 1,
+        "award": 500,
+        "typeBtn": 3
+    }
+],
+    "MiniGames": [
+    {
+        "id": 1,
+        "playable": 1,
+        "name": "Парад гонок",
+        "imageName": "img_minigame_3.png"
+    },
+    {
+        "id": 2,
+        "playable": 1,
+        "name": "Ледовые мосты",
+        "imageName": "img_minigame_2.png"
+    },
+    {
+        "id": 3,
+        "playable": 1,
+        "name": "Возвращение Иллюзии",
+        "imageName": "img_minigame_1.png"
+    },
+    {
+        "id": 4,
+        "playable": 1,
+        "name": "Мастер дрифта",
+        "imageName": "img_minigame_4.png"
+    }
+],
+    "Tutorial": [
+    {
+        "id": 1,
+        "header": "<font color=\"#FFC700\">ЁЛКА</font>",
+        "imageName": "img_event_tutorial_1.png",
+        "description": "<font color=\"#FFC700\">Праздничная Ель</font> будет становиться нарядной по мере того, как вы выполняете задания, участвуете в мини играх события и зарабатываете <font color=\"#FFC700\">Праздничные звезды</font>. За каждый уровень Вы получите ценную награду.<br> <font color=\"#E2310C\">Важно:</font> заработать <font color=\"#FFC700\"> Праздничные звезды</font> можно только играя во время события <font color=\"#FFC700\">Новогоднее чудо</font>."
+    },
+    {
+        "id": 2,
+        "header": "<font color=\"#FFC700\">Рейтинг</font>",
+        "imageName": "img_event_tutorial_2.png",
+        "description": "Зарабатывайте <font color=\"#FFC700\">Праздничные звезды</font>, чтобы получать очки рейтинга. Чем выше Ваше положение в таблице рейтинга, тем ценнее награды Вы можете получить.<br> <font color=\"#E2310C\">Важно:</font> все награды рейтинга  <font color=\"#FFC700\">уникальные</font>, и выдаются в конце события."
+    },
+    {
+        "id": 3,
+        "header": "<font color=\"#FFC700\">Задания</font>",
+        "imageName": "img_event_tutorial_3.png",
+        "description": "Выполняйте <font color=\"#FFC700\">Ежедневные</font> и <font color=\"#FFC700\">Особые</font> задания и получайте <font color=\"#FFC700\">Праздничные звезды</font> для прогресса <font color=\"#FFC700\">Ели</font>.<br> <font color=\"#E2310C\">Важно:</font> <font color=\"#FFC700\">Ежедневные</font> задания обновляются каждый день. <font color=\"#FFC700\">Особые</font> задания выполняются один раз за все событие. Благодаря ним вы можете заработать сразу большое количество <font color=\"#FFC700\">Праздничных звезд</font>."
+    },
+    {
+        "id": 4,
+        "header": "<font color=\"#FFC700\">Мини игры</font>",
+        "imageName": "img_event_tutorial_4.png",
+        "description": "Мини игры — это особые активности, доступные <font color=\"#FFC700\">только во время события</font>. Играя в них, вы зарабатываете <font color=\"#FFC700\">Праздничные звезды</font>.<br> Дневной лимит <font color=\"#FFC700\">Праздничных звезд</font> с мини игр можно увеличить, чтобы зарабатывать больше <font color=\"#FFC700\">Праздничных звезд</font>. <br><br><font color=\"#E2310C\">Важно:</font> благодаря <font color=\"#FFC700\">BLACK PASS Premium</font> вы сможете сильно увеличить свой лимит <font color=\"#FFC700\">Праздничных звезд</font>,<br> и быстрее получить <font color=\"#FFC700\">уникальные призы</font>."
+    },
+    {
+        "id": 5,
+        "header": "<font color=\"#FFC700\">Кейсы</font>",
+        "imageName": "img_event_tutorial_5.png",
+        "description": "Открывайте <font color=\"#FFC700\">Кейсы события</font>!<br>Помимо уникальных наград, вы можете получить еще больше <font color=\"#FFC700\">Праздничных звезд</font> для прогресса <font color=\"#FFC700\">Елки</font>."
+    }
+]
+}

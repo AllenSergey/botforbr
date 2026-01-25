@@ -48,3 +48,13 @@ if [ -f "database_test.db" ]; then
 fi
 
 log "Готово!"
+
+
+
+
+
+
+
+
+
+

@@ -13,7 +13,6 @@ def get_main_menu_keyboard() -> ReplyKeyboardMarkup:
             [KeyboardButton(text="🎫 BLACK PASS"), KeyboardButton(text="🔧 Разное")],
             [KeyboardButton(text="📦 Кейсы")],
             [KeyboardButton(text="🎁 Розыгрыши")],
-            [KeyboardButton(text="📢 Купить рекламу")],
         ],
         resize_keyboard=True
     )
@@ -263,9 +262,10 @@ def get_misc_menu_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text="📖 РП-Термины", callback_data="misc_rp_terms")],
     ]
     
-    # Добавляем кнопку рассылки только для админов
+    # Добавляем кнопки для админов
     if is_admin:
         buttons.insert(0, [InlineKeyboardButton(text="📢 Рассылка", callback_data="misc_broadcast")])
+        buttons.insert(1, [InlineKeyboardButton(text="🔄 Ротация", callback_data="misc_rotation")])
     
     buttons.append([InlineKeyboardButton(text="◀️ Назад в главное меню", callback_data="back_to_main")])
     
@@ -350,6 +350,27 @@ def get_broadcast_cancel_keyboard() -> InlineKeyboardMarkup:
     return keyboard
 
 
+def get_rotation_cancel_keyboard() -> InlineKeyboardMarkup:
+    """Клавиатура с кнопкой отмены добавления ссылки ротации"""
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="◀️ Отмена", callback_data="cancel_rotation")]
+        ]
+    )
+    return keyboard
+
+
+def get_rotation_skip_date_keyboard() -> InlineKeyboardMarkup:
+    """Клавиатура с кнопкой пропуска даты поста"""
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="⏭️ Пропустить дату поста", callback_data="rotation_skip_date")],
+            [InlineKeyboardButton(text="◀️ Отмена", callback_data="cancel_rotation")]
+        ]
+    )
+    return keyboard
+
+
 def get_subscription_keyboard(channels: List[Dict]) -> InlineKeyboardMarkup:
     """Клавиатура для подписки на каналы"""
     buttons = []
@@ -421,24 +442,36 @@ def get_cases_list_keyboard(cases: List[Dict]) -> InlineKeyboardMarkup:
             text=case['name'],
             callback_data=f"case_open:{case['id']}"
         )])
+    buttons.append([InlineKeyboardButton(text="✨ Повысить шансы", callback_data="case_boost_chances:0")])
     buttons.append([InlineKeyboardButton(text="💵 Мой баланс", callback_data="case_balance")])
     buttons.append([InlineKeyboardButton(text="◀️ Назад", callback_data="back_to_cases_menu")])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
-def get_case_open_keyboard(case_id: int, can_open: bool, free_spins: int = 0) -> InlineKeyboardMarkup:
+def get_case_open_keyboard(case_id: int, can_open: bool, free_spins: int = 0, 
+                          is_stars_case: bool = False, stars_price: int = 0) -> InlineKeyboardMarkup:
     """Клавиатура для открытия кейса"""
     buttons = []
-    if can_open:
+    
+    if is_stars_case:
+        # Для Stars кейса показываем кнопку для запроса инвойса
         buttons.append([InlineKeyboardButton(
-            text="🎁 Открыть кейс",
-            callback_data=f"case_open_confirm:{case_id}"
+            text=f"⭐ Открыть за {stars_price} Stars",
+            callback_data=f"case_stars_request:{case_id}"
         )])
-    if free_spins > 0:
-        buttons.append([InlineKeyboardButton(
-            text=f"🎁 Открыть за промо ({free_spins})",
-            callback_data=f"case_open_free:{case_id}"
-        )])
+    else:
+        # Для обычного кейса показываем стандартные кнопки
+        if can_open:
+            buttons.append([InlineKeyboardButton(
+                text="🎁 Открыть кейс",
+                callback_data=f"case_open_confirm:{case_id}"
+            )])
+        if free_spins > 0:
+            buttons.append([InlineKeyboardButton(
+                text=f"🎁 Открыть за промо ({free_spins})",
+                callback_data=f"case_open_free:{case_id}"
+            )])
+    
     buttons.append([InlineKeyboardButton(text="◀️ Назад к кейсам", callback_data="back_to_cases_list")])
     return InlineKeyboardMarkup(inline_keyboard=buttons)
 

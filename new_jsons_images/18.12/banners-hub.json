@@ -1,0 +1,695 @@
+﻿{
+	"isActive": 1,
+  "settings":
+    {
+      "title": "Новости",
+      "timeout": 3,
+      "leafTimer": 10,
+      "viewingAward": 1,
+      "cooldown": 86400
+    },
+  "rules": [
+    { "id": 1, "name": "Количество ВС у пользователя" },
+    { "id": 2, "name": "Уровень пользователя" },
+    { "id": 3, "name": "Если есть хоть одна привязка соцсетей, то не показываем" },
+    { "id": 4, "name": "Прохождение последнего этапа нового хард тутора" }
+  ],
+  "banners": [
+    {
+      "id": 1,
+      "version": 1,
+      "status": 1,
+      "name": "Набор начальный",
+      "provider": 1,
+      "order": 2,
+      "startTime": 1757580487,
+      "endTime": 1790834400,
+      "liveTime": 604800,
+      "rules": [
+        { "id": 4, "value": 1 }
+      ],
+      "pages":
+        {
+          "preset": 2,
+          "renderId": "img_starterpack_case.png",
+          "bgImage": "bg_banner2.png",
+          "timer": 1,
+          "title": "Набор новичка",
+          "description": "[color=#FDFDFD]Все, что нужно для новичка. Покоряй вершины не с пустыми карманами.[/color]",
+          "price": 290,
+          "fakePrice": 580,
+          "sale": "50%",
+          "infoTitle": "При покупке предложения вы получите награды:\n\nКейс бомжа х3\nИгровой опыт - 10\n10 000 рублей.\n\nНаграды будут зачислены в добычу",
+          "textButton": "Купить",
+          "modalTitle": "Внимание",
+          "modalDescription": "Вы действительно хотите совершить покупку?"
+        },
+      "awards": [
+        {
+          "id": 1,
+          "openTime": 0,
+          "price": 0,
+          "size": 1,
+          "backgroundType": 1, 
+          "rarity": 2,
+          "name": "",
+          "type": 4,
+          "internalId": 2,
+          "count": 1,
+          "imageName": "img_case_bomj.png"
+        },
+        {
+          "id": 2,
+          "openTime": 0,
+          "price": 0,
+          "size": 1,
+          "backgroundType":1, 
+          "rarity": 2,
+          "name": "",
+          "type": 4,
+          "internalId": 2,
+          "count": 1,
+          "imageName": "img_case_bomj.png"
+        },
+        {
+          "id": 3,
+          "openTime": 0,
+          "price": 0,
+          "size": 1,
+          "backgroundType": 1, 
+          "rarity": 2,
+          "name": "",
+          "type": 4,
+          "internalId": 2,
+          "count": 1,
+          "imageName": "img_case_bomj.png"
+        },
+        {
+          "id": 4,
+          "openTime": 0,
+          "size": 1,
+          "backgroundType":2,
+          "rarity": 1,
+          "name": "",
+          "description": "10 ЕХР",
+          "type": 1,
+          "internalId": 0,
+          "count": 10,
+          "imageName": "ic_exp.png"
+        },
+        {
+          "id": 5,
+          "openTime": 0,
+          "price": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 1,
+          "name": "",
+          "description": "10 000 ₽",
+          "type": 2,
+          "internalId": 0,
+          "count": 10000,
+          "imageName": "ic_prize_money.png"
+        }
+      ],
+      "thumbnail": {
+	      "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_starterpack_case.png",
+        "thumbnailTitle": "Набор новичка"
+      }
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "status": 1,
+      "name": "Набор Дяди Славы",
+      "provider": 1,
+      "order": 2,
+      "startTime": 1757580487,
+      "endTime": 1790834400,
+      "liveTime": 604800,
+      "rules": [
+        { "id": 4, "value": 1 }
+      ],
+      "pages":
+        {
+          "preset": 2,
+          "renderId": "img_starterpack_niva.png",
+          "bgImage": "bg_banner2.png",
+          "timer": 1,
+          "title": "Набор Дяди Славы",
+          "description": "[color=#FDFDFD]Дядя Слава и его легендарная[/color] [color=#FFC700]ласточка[/color] [color=#FDFDFD]специально для тебя. Отличная цена для отличного начала пути![/color]",
+          "price": 590,
+          "fakePrice": 1500,
+          "sale": "60%",
+          "infoTitle": "При покупке предложения вы получите награды:\n\nShniva\nСкин Дядя Слава\nСумка Бизнесмена\nСлот для авто\n\nНаграды будут зачислены в добычу",
+          "textButton": "Купить",
+          "modalTitle": "Внимание",
+          "modalDescription": "Вы действительно хотите совершить покупку?"
+        },
+      "awards": [
+        {
+          "id": 1,
+          "openTime": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 2,
+          "name": "",
+          "type": 5,
+          "internalId": 485,
+          "count": 0,
+          "subCount": 121,
+          "imageName": "img_28691.png"
+        },
+        {
+          "id": 2,
+          "openTime": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 3,
+          "name": "",
+          "description": "",
+          "type": 11,
+          "internalId": 134,
+          "count": 5500048,
+          "imageName": "img_5500048.png"
+        },
+        {
+          "id": 3,
+          "openTime": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 2,
+          "name": "",
+          "description": "",
+          "type": 11,
+          "internalId": 1021,
+          "count": 1,
+          "imageName": "img_100035.png"
+        },
+        {
+          "id": 4,
+          "openTime": 0,
+          "price": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 1,
+          "name": "",
+          "description": "Слот Авто",
+          "type": 15,
+          "internalId": 1,
+          "count": 1,
+          "imageName": "ic_car_slot.png"
+        }
+      ],
+      "thumbnail": {
+	      "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_starterpack_niva.png",
+        "thumbnailTitle": "Набор Дяди Славы"
+      }
+    },
+    {
+      "id": 3,
+      "version": 2,
+      "status": 1,
+      "name": "Набор крутой",
+      "provider": 1,
+      "order": 2,
+      "startTime": 1757580487,
+      "endTime": 1790834400,
+      "liveTime": 604800,
+      "rules": [
+        { "id": 4, "value": 1 }
+      ],
+      "pages":
+        {
+          "preset": 2,
+          "renderId": "img_starterpack_boomer.png",
+          "bgImage": "bg_banner2.png",
+          "timer": 1,
+          "title": "Набор быстрого старта",
+          "description": "[color=#FDFDFD]Гость Района и Резвый Бумер. Покоряй район.[/color]",
+          "price": 790,
+          "fakePrice": 2700,
+          "sale": "68%",
+          "infoTitle": "При покупке предложения вы получите награды:\n\nBoomer 3 E92\nСкин Гость района\nГородской рюкзак\nСлот для авто\n\nНаграды будут зачислены в добычу",
+          "textButton": "Купить",
+          "modalTitle": "Внимание",
+          "modalDescription": "Вы действительно хотите совершить покупку?"
+        },
+      "awards": [
+        {
+          "id": 1,
+          "openTime": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 3,
+          "name": "",
+          "type": 5,
+          "internalId": 486,
+          "count": 0,
+          "subCount": 122,
+          "imageName": "img_28692.png"
+        },
+        {
+          "id": 2,
+          "openTime": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 3,
+          "name": "",
+          "description": "",
+          "type": 11,
+          "internalId": 134,
+          "count": 5500049,
+          "imageName": "img_5500049.png"
+        },
+        {
+          "id": 3,
+          "openTime": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 2,
+          "name": "",
+          "description": "",
+          "type": 11,
+          "internalId": 1022,
+          "count": 1,
+          "imageName": "img_100034.png"
+        },
+        {
+          "id": 4,
+          "openTime": 0,
+          "price": 0,
+          "size": 1,
+          "backgroundType": 1,
+          "rarity": 1,
+          "name": "",
+          "description": "Слот Авто",
+          "type": 15,
+          "internalId": 1,
+          "count": 1,
+          "imageName": "ic_car_slot.png"
+        }
+      ],
+      "thumbnail": {
+	      "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_starterpack_boomer.png",
+        "thumbnailTitle": "Набор быстрого старта"
+      }
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "status": 1,
+      "name": "Патчноут",
+      "provider": 0,
+      "order": 6,
+      "startTime": 1764727200,
+      "endTime": 1768442400,
+      "liveTime": 0,
+      "rules": [
+        { "id": 2, "value": 2 }
+      ],
+      "pages":
+        {
+          "preset": 5,
+          "renderId": "",
+          "bgImage": "bg_event_patch.png",
+          "timer": 0,
+          "textTimer": "",
+          "title": "Патчноут",
+          "description": "Новогоднее чудо уже в [color=#FFC700]BLACK RUSSIA[/color]! В этом обновлении:\n- Новый сезон [color=#FFC700]BLACK PASS[/color]\n- Календарь события [color=#FFC700]«Новогоднее чудо»[/color]\n- Сезонные кейсы [color=#FFC700]«Основателя» и «Защитника»[/color]\n- Режимы [color=#FFC700]«Возвращение Иллюзии»[/color] и другие увлекательные мини-игры",
+          "price": 0,
+          "infoTitle": "",
+          "textButton": ""
+        },
+      "thumbnail": {
+        "thumbnailbg": "bg_thumbnail_ny.png",
+        "thumbnailImage": "img_patch_preview.png",
+        "thumbnailTitle": "Новый сезон"
+      }
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "status": 1,
+      "name": "Привязка",
+      "provider": 2,
+      "order": 8,
+      "startTime": 1754993071,
+      "endTime": 1790834400,
+      "liveTime": 0,
+      "rules": [
+        { "id": 3, "value": 1 },
+        { "id": 2, "value": 2 }
+      ],
+      "pages":
+        {
+          "preset": 4,
+          "renderId": "img_banner_lovtsovagromov.png",
+          "bgImage": "bg_banner1.png",
+          "timer": 0,
+          "textTimer": "",
+          "title": "Привяжите соцсети",
+          "description": "Привязав аккаунт вы всегда сможете сохранить к нему доступ. После привязки вы получите награды",
+          "price": 0,
+          "infoTitle": "",
+          "textButton1": "VK",
+          "linkUrl1": "https://vk.me/blackrussia.online",
+          "textButton2": "Telegram",
+          "linkUrl2": "https://t.me/br_helper_bot"
+        },
+      "awards": [
+        {
+          "id": 1,
+          "openTime": 0,
+          "price": 0,
+          "size": 2,
+          "backgroundType": 1,
+          "rarity": 1,
+          "name": "10 000 ₽",
+          "type": 2,
+          "internalId": 0,
+          "count": 10000,
+          "imageName": "ic_prize_money.png"
+        },
+        {
+          "id": 2,
+          "openTime": 0,
+          "price": 0,
+          "size": 2,
+          "backgroundType": 1,
+          "rarity": 1,
+          "name": "VIP platinum 24ч.",
+          "type": 9,
+          "internalId": 3,
+          "count": 24,
+          "imageName": "img_platinum_vip.png"
+        }
+      ],
+      "thumbnail": {
+        "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_banner_lovtsovagromov.png",
+        "thumbnailTitle": "Привяжи соцсети"
+      }
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "status": 1,
+      "name": "Фейковая подписка",
+      "provider": 1,
+      "order": 5,
+      "startTime": 1764727200,
+      "endTime": 1766887200,
+      "liveTime": 0,
+      "rules": [
+        { "id": 2, "value": 2 }
+      ],
+      "pages":
+        {
+          "preset": 1,
+          "renderId": "",
+          "bgImage": "bg_banner1.png",
+          "timer": 1,
+          "title": "Выгода каждый день",
+          "description": "Получайте [color=#FFC700]ценные награды[/color] каждый день. [color=#FFC700]Главная награда[/color] будет доступна через 5 дней.",
+          "price": 190,
+          "fakePrice": 860,
+          "sale": "-80%",
+          "infoTitle": "Информация",
+	        "infoDescription": "При покупке вы получите первую награду. Следующие награды будут доступны к сбору каждый день. После сбора награда помещается в добычу",
+	        "textButton": "Купить",
+          "modalTitle": "Внимание",
+          "modalDescription": "Вы действительно хотите совершить покупку?"
+        },
+      "awards": [
+        {
+          "id": 1,
+          "openTime": 0,
+          "price": 190,
+          "size": 2,
+          "backgroundType": 1,
+          "rarity": 1,
+          "name": "4000 BP EXP",
+          "type": 10,
+          "internalId": 0,
+          "count": 4000,
+          "imageName": "ic_bpexp.png"
+        },
+        {
+          "id": 2,
+          "openTime": 120,
+          "price": 0,
+          "size": 2,
+          "backgroundType": 1,
+          "rarity": 3,
+          "name": "БИЛЕТ",
+          "type": 11,
+          "internalId": 1035,
+          "count": 1,
+          "imageName": "img_ticket_newyear_2026.png"
+        },
+        {
+          "id": 3,
+          "openTime": 180,
+          "price": 0,
+          "size": 3,
+          "backgroundType": 2,
+          "rarity": 2,
+          "name": "Праздничная звезды Х5000",
+          "type": 23,
+          "internalId": 1,
+          "count": 5000,
+          "imageName": "img_event_res.png"
+        },
+        {
+          "id": 4,
+          "openTime": 240,
+          "price": 0,
+          "size": 2,
+          "backgroundType": 1,
+          "rarity": 4,
+          "name": "Праздничная энергия Х3",
+          "type": 11,
+          "internalId": 1038,
+          "count": 3,
+          "imageName": "img_event_res_craft_ny25.png"
+        },
+        {
+          "id": 5,
+          "openTime": 300,
+          "price": 0,
+          "size": 3,
+          "backgroundType": 2,
+          "rarity": 4,
+          "name": "Инструкция Конек Защитника",
+          "type": 11,
+          "internalId": 1060,
+          "count": 1,
+          "imageName": "img_manual_100070.png"
+        }
+      ],
+      "thumbnail": {
+        "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_ticket_halloween_2025.png",
+        "thumbnailTitle": "Специальное предложение"
+      }
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "status": 1,
+      "name": "Бонус за пополнение",
+      "provider": 1,
+      "order": 4,
+      "startTime": 1764554400,
+      "endTime": 1768442400,
+      "liveTime": 0,
+      "rules": [
+        { "id": 2, "value": 2 }
+      ],
+      "pages":
+        {
+          "preset": 3,
+          "bgImage": "bg_banner1.png",
+          "timer": 1,
+          "title": "Бонус за пополнение",
+          "description": "Пополняйте [color=#FFC700]счет ВС[/color] и получайте ценные награды!",
+          "price": 10000,
+          "infoTitle": "Информация",
+          "infoDescription": "Вы получите награды при пополнении счета во время действия предложения.",
+          "textButton": "Поолнить"
+        },
+      "awards": [
+        {
+          "id": 1,
+          "openTime": 0,
+          "price": 50,
+          "size": 2,
+          "backgroundType": 2,
+          "rarity": 1,
+          "name": "ЕЖЕДНЕВНЫЙ КЕЙС",
+          "type": 4,
+          "internalId": 1,
+          "count": 1,
+          "imageName": "img_case_daily.png"
+        },
+        {
+          "id": 2,
+          "openTime": 0,
+          "price": 100,
+          "size": 2,
+          "backgroundType": 2,
+          "rarity": 3,
+          "name": "КЕЙС БОМЖА",
+          "type": 4,
+          "internalId": 2,
+          "count": 1,
+          "imageName": "img_case_bomj.png"
+        },
+        {
+          "id": 3,
+          "openTime": 0,
+          "price": 1500,
+          "size": 2,
+          "backgroundType": 2,
+          "rarity": 4,
+          "name": "СТАНДАРТНЫЙ КЕЙС",
+          "type": 4,
+          "internalId": 3,
+          "count": 1,
+          "imageName": "img_case_standart.png"
+        },
+        {
+          "id": 4,
+          "openTime": 0,
+          "price": 6000,
+          "size": 2,
+          "backgroundType": 2,
+          "rarity": 4,
+          "name": "КЕЙС: ЗАЩИТНИКА",
+          "type": 4,
+          "internalId": 19,
+          "count": 1,
+          "imageName": "img_case_event14.png"
+        },
+        {
+          "id": 5,
+          "openTime": 0,
+          "price": 30000,
+          "size": 3,
+          "backgroundType": 2,
+          "rarity": 5,
+          "name": "ОСОБЫЙ КЕЙС",
+          "type": 4,
+          "internalId": 5,
+          "count": 1,
+          "imageName": "img_case_special.png"
+        }
+      ],
+      "thumbnail": {
+        "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_case_special.png",
+        "thumbnailTitle": "Акция"
+      }
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "status": 1,
+      "name": "Событие",
+      "provider": 3,
+      "rootId": [833.84, 811.39, 12.35],
+      "order": 6,
+      "startTime": 1764727200,
+      "endTime": 1768442400,
+      "liveTime": 0,
+      "rules": [
+        { "id": 2, "value": 2 }
+      ],
+      "pages":
+        {
+          "preset": 5,
+          "renderId": "",
+          "bgImage": "bg_event_activity",
+          "timer": 0,
+          "title": "Новое событие",
+          "description": "[color=#FFC700]Новое событие[/color] стартовало! Вас ждет уникальный контент и захватывающие приключения!\n\nТолько до конца события: за победу в режиме\n[color=#FFC700]Возвращение Иллюзии[/color] тебе может достаться Инструкция [color=#FFC700]Полярник Клаус[/color],\nПраздничные звезды и другие ценные награды.",
+          "infoTitle": "",
+          "textButton": "Отметить",
+          "textButton2": "Снять отметку"
+        },
+      "thumbnail": {
+        "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_event_preview.png",
+        "thumbnailTitle": "Новое событие!"
+      }
+    },
+        {
+      "id": 9,
+      "version": 1,
+      "status": 1,
+      "name": "х3",
+      "provider": 0,
+      "order": 6,
+      "startTime": 1764727200,
+      "endTime": 1768442400,
+      "liveTime": 0,
+      "rules": [
+        { "id": 2, "value": 2 }
+      ],
+      "pages":
+        {
+          "preset": 5,
+          "renderId": "",
+          "bgImage": "bg_promotion.png",
+          "timer": 0,
+          "textTimer": "",
+          "title": "хЗ на работах!",
+          "description": "[color=#FFC700]Новогодние премии[/color] ждут вас на всех работах!\nПолучай [color=#FFC700]х3 мультипликатор[/color] к зарплате во время Новогоднего события.",
+          "price": 0,
+          "infoTitle": "",
+          "textButton": ""
+        },
+      "thumbnail": {
+        "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "bg_promotion_preview_2.png",
+        "thumbnailTitle": "хЗ на работах"
+      }
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "status": 1,
+      "name": "Оружие",
+      "provider": 0,
+      "order": 6,
+      "startTime": 1764813600,
+      "endTime": 1766023200,
+      "liveTime": 0,
+      "rules": [
+        { "id": 2, "value": 2 }
+      ],
+      "pages":
+        {
+          "preset": 5,
+          "renderId": "",
+          "bgImage": "bg_update.png",
+          "timer": 0,
+          "textTimer": "",
+          "title": "Обновление оружия",
+          "description": "Обновление оружия уже в [color=#FFC700]BLACK RUSSIA[/color]:\n\nНами улучшено и добавлено:\n-Любимое оружие в новой форме (Дигл -> Боевой пистолет,\n АК-74М -> Штурмовой автомат и т.д.)\n-Интерьер и вывески всех магазинов амуниции\n-Инвентарь и новые слоты экипировки оружия\n-Индикация получения урона\n-Управление камерой во время стрельбы\n-Кнопки перезарядки и быстрой смены оружия\n-Система хранения оружия и патронов\n-Конвертация накопленных ранее патронов в местах хранения",
+          "price": 0,
+          "infoTitle": "",
+          "textButton": ""
+        },
+      "thumbnail": {
+        "thumbnailbg": "bg_thumbnail1.png",
+        "thumbnailImage": "img_update.png",
+        "thumbnailTitle": "Обновление оружия"
+      }
+    }
+  ]
+}

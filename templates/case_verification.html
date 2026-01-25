@@ -50,6 +50,8 @@
                         <th>ID</th>
                         <th>URL</th>
                         <th>Порядок</th>
+                        <th>Дата поста</th>
+                        <th>Время до удаления</th>
                         <th>Статус</th>
                         <th>Кликов сегодня</th>
                         <th>Всего кликов (7 дней)</th>
@@ -62,6 +64,36 @@
                         <td>{{ link.id }}</td>
                         <td><a href="{{ link.url }}" target="_blank">{{ link.url[:50] }}{% if link.url|length > 50 %}...{% endif %}</a></td>
                         <td>{{ link.display_order }}</td>
+                        <td>
+                            {% if link.post_date %}
+                            {{ link.post_date }}
+                            {% else %}
+                            <span style="color: #999;">Не указана</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if link.time_until_deletion %}
+                                {% if link.is_expired %}
+                                <span style="color: #dc3545; font-weight: bold;">⏰ Истекло</span>
+                                <br><small style="color: #999;">Удаление: {{ link.deletion_time }}</small>
+                                {% else %}
+                                    {% set hours_left = link.hours_until_deletion if link.hours_until_deletion is defined else 999 %}
+                                    {% if hours_left < 2 %}
+                                        {% set time_color = '#dc3545' %}
+                                    {% elif hours_left < 6 %}
+                                        {% set time_color = '#ffc107' %}
+                                    {% else %}
+                                        {% set time_color = '#28a745' %}
+                                    {% endif %}
+                                <span style="color: {{ time_color }}; font-weight: bold;">
+                                    ⏰ {{ link.time_until_deletion }}
+                                </span>
+                                <br><small style="color: #999;">Удаление: {{ link.deletion_time }}</small>
+                                {% endif %}
+                            {% else %}
+                            <span style="color: #999;">—</span>
+                            {% endif %}
+                        </td>
                         <td>
                             {% if link.is_active %}
                             <span style="color: #28a745;">✅ Активна</span>
@@ -84,17 +116,20 @@
                             {% endif %}
                         </td>
                         <td>
-                            <form method="post" action="/case-verification/links/{{ link.id }}/update" style="display: inline;">
-                                <input type="hidden" name="is_active" value="{{ '0' if link.is_active else '1' }}">
-                                <button type="submit" class="btn btn-small btn-{{ 'secondary' if link.is_active else 'success' }}">
-                                    {{ 'Деактивировать' if link.is_active else 'Активировать' }}
-                                </button>
-                            </form>
-                            <form method="post" action="/case-verification/links/{{ link.id }}/delete" 
-                                  style="display: inline; margin-left: 5px;"
-                                  onsubmit="return confirm('Вы уверены, что хотите удалить эту ссылку?');">
-                                <button type="submit" class="btn btn-small btn-danger">Удалить</button>
-                            </form>
+                            <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                <a href="/case-verification/links/{{ link.id }}/edit" class="btn btn-small btn-primary">✏️ Редактировать</a>
+                                <form method="post" action="/case-verification/links/{{ link.id }}/update" style="display: inline;">
+                                    <input type="hidden" name="is_active" value="{{ '0' if link.is_active else '1' }}">
+                                    <button type="submit" class="btn btn-small btn-{{ 'secondary' if link.is_active else 'success' }}">
+                                        {{ 'Деактивировать' if link.is_active else 'Активировать' }}
+                                    </button>
+                                </form>
+                                <form method="post" action="/case-verification/links/{{ link.id }}/delete" 
+                                      style="display: inline;"
+                                      onsubmit="return confirm('Вы уверены, что хотите удалить эту ссылку?');">
+                                    <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
